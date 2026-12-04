@@ -36,7 +36,7 @@ whisper:
   language: ar
   num_beams: 5
   num_return: 5
-  batch_size: 1            # one clip x 5 beams; batch 4 ran out of memory on a 15 GB T4
+  batch_size: 2            # clips per batch, 5 beams each (fits a 15 GB T4 in fp16)
   dtype: float16
 
 perturbations: [snr20, snr10, snr5, speed0.9, speed1.1, phone]   # EG-train only
