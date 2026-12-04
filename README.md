@@ -25,6 +25,7 @@ Each phase has a notebook that runs the scripts below and keeps its outputs (tab
 | `notebooks/02_asr_baselines_gate.ipynb` | 0 (Week 1) | CPU | Whisper WER/CER, baselines B0-B2 and O1, S1-U, the go/no-go gate, ranx cross-check |
 | `notebooks/03_em_stage1.ipynb` | 1 | CPU | MGB-3 programme split, EM training curves, learned confusions, S1 and its ablations, Q3, minimal pairs, choice of the main model's training data |
 | `notebooks/04_verify_fusion.ipynb` | 2 | CPU | verification feature check, fusion CV curves, out-of-fold S2 on dev, Q2 significance |
+| `notebooks/05_test_run.ipynb` | 3 | CPU | the single test run (read from its output files): results, registered tests, minimal pairs, error analysis |
 
 ## Pipeline
 
