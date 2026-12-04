@@ -1,0 +1,7 @@
+# Optional tools. Install only what your task needs.
+gradio>=4.40                 # demo (Person 4)
+ranx>=0.3                    # cross-check of our metrics and randomization test (Person 3)
+jiwer>=3.0                   # cross-check of our WER/CER (Person 3)
+yt-dlp>=2025.11.12           # YouTube stretch only (Person 4); also install Deno and yt-dlp-ejs
+yt-dlp-ejs
+# ctc-forced-aligner: pip install git+https://github.com/MahmoudAshraf97/ctc-forced-aligner.git

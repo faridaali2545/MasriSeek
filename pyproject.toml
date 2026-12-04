@@ -1,0 +1,17 @@
+[project]
+name = "masriseek"
+version = "0.1.0"
+description = "ASR-error-aware search over Egyptian Arabic speech (DSAI 456 course project)"
+requires-python = ">=3.10"
+
+[tool.setuptools]
+packages = ["masriseek"]
+
+[tool.ruff]
+line-length = 125
+target-version = "py310"
+extend-exclude = ["notebooks"]
+
+[tool.ruff.lint]
+select = ["E", "F", "B"]
+ignore = ["E741", "B905"]   # B905: zip() without strict= is fine here; lengths are checked where it matters

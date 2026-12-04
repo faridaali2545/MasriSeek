@@ -1,0 +1,20 @@
+# Licence: Casablanca is CC BY-NC-ND 4.0. Audio, transcripts and anything derived from them
+# (manifests, queries, Whisper caches, perturbed audio) stay out of git. Share them through the
+# private HF dataset repo with scripts/sync_cache.py. IDs only (splits, qrels) are committed.
+data/manifest/
+data/queries/
+cache/
+models/
+runs/
+results/
+*.wav
+*.flac
+*.mp3
+*.npz
+.env
+__pycache__/
+*.pyc
+.pytest_cache/
+.ipynb_checkpoints/
+.venv/
+.ruff_cache/

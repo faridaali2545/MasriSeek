@@ -1,0 +1,13 @@
+# CPU core: data, queries, baselines, EM error model, evaluation. Pin exact versions in
+# requirements-lock.txt after the Day-2 smoke test (pip freeze > requirements-lock.txt).
+numpy>=1.24
+scipy>=1.10
+scikit-learn>=1.3
+pyyaml>=6
+rapidfuzz>=3.0
+matplotlib>=3.7
+ipykernel>=6           # run the notebooks in VS Code or Jupyter
+huggingface_hub>=0.23
+datasets>=3.0          # 4.x decodes audio with torchcodec; we use Audio(decode=False) + soundfile instead
+soundfile>=0.12
+soxr>=0.3
