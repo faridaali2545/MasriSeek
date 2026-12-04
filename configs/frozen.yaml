@@ -64,10 +64,10 @@ baselines:
 
 verify:
   top_k: 20
-  feature: delta_tok       # delta_sum | delta_tok | delta_q, chosen on EG-dev then frozen
+  feature: delta_q         # delta_sum | delta_tok | delta_q, chosen on EG-dev then frozen (was delta_tok; CHANGES.md)
 
 fusion:
-  features: [s1, delta, best_hyp_rank]   # "delta" = the verify.feature variant above
+  features: [s1, delta]    # "delta" = the verify.feature variant above (best_hyp_rank dropped; CHANGES.md)
   pairwise: true           # pairwise logistic (linear RankNet); false = pointwise ablation
   epochs: 30
   alpha: 0.0001
