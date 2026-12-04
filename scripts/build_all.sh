@@ -15,7 +15,8 @@ $PY scripts/13_gate.py --split eg_dev
 
 EXTRA=""; PERT=""
 [[ -s cache/nbest/mgb3.jsonl ]] && EXTRA="--extra mgb3"
-[[ -s cache/nbest/casablanca_eg_snr10.jsonl ]] && PERT="--perturbed snr10"
+for c in snr10 phone; do [[ -s cache/nbest/casablanca_eg_$c.jsonl ]] && PERT="$PERT $c"; done
+[[ -n "$PERT" ]] && PERT="--perturbed$PERT"
 $PY scripts/07_train_em.py --name edit_eg --train eg_train $EXTRA $PERT
 $PY scripts/08_stage1.py --split eg_dev --model edit_eg
 

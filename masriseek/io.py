@@ -113,7 +113,8 @@ def write_run(path: str | os.PathLike, run: Run, system: str, depth: int = 100) 
     with open(path, "w", encoding="utf-8") as f:
         for qid, items in sort_run(run, depth).items():
             for rank, (cid, score) in enumerate(items, 1):
-                f.write(f"{qid}\tQ0\t{cid}\t{rank}\t{score:.6f}\t{system}\n")
+                # 12 significant digits keep tie-break bonuses (e.g. B0's 1e-6 confidence term) after a re-read
+                f.write(f"{qid}\tQ0\t{cid}\t{rank}\t{score:.12g}\t{system}\n")
 
 
 def read_run(path: str | os.PathLike) -> Run:

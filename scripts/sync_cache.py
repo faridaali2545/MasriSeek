@@ -3,7 +3,7 @@
   python scripts/sync_cache.py push --repo masriseek-team/cache --what nbest manifest
   python scripts/sync_cache.py pull --repo masriseek-team/cache
 
-Pushes: cache/nbest, cache/verify, data/manifest, data/queries, models, results.
+Pushes: cache/nbest, cache/verify, data/manifest, data/queries, models, runs, results.
 Needs HF_TOKEN with write access for push (Person 2 and Person 4 only).
 """
 import argparse
@@ -11,7 +11,7 @@ import argparse
 from common import ROOT
 
 FOLDERS = {"nbest": "cache/nbest", "verify": "cache/verify", "manifest": "data/manifest",
-           "queries": "data/queries", "models": "models", "results": "results"}
+           "queries": "data/queries", "models": "models", "runs": "runs", "results": "results"}
 
 
 def main():
