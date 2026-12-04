@@ -120,8 +120,15 @@ class WhisperASR:
         return out
 
     # ---------------- teacher-forced scoring
-    def score_ids(self, enc_one, text_ids: list[list[int]]) -> list[tuple[float, int]]:
-        """log P(text + <eot> | audio, prefix) and the number of scored tokens, per text."""
+    def score_ids(self, enc_one, text_ids: list[list[int]], max_batch: int = 16) -> list[tuple[float, int]]:
+        """log P(text + <eot> | audio, prefix) and the number of scored tokens, per text.
+
+        Texts are scored ``max_batch`` at a time: one clip can be a candidate for many queries, and each
+        row of a batch runs cross-attention over the clip's whole encoding (out of memory on a 15 GB T4
+        at a few hundred rows)."""
+        if len(text_ids) > max_batch:
+            return [s for i in range(0, len(text_ids), max_batch)
+                    for s in self.score_ids(enc_one, text_ids[i:i + max_batch], max_batch)]
         torch = self.torch
         seqs = [self.prefix + ids + [self.eot] for ids in text_ids]
         L = max(len(s) for s in seqs)
