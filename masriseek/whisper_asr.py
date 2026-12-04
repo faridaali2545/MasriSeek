@@ -51,7 +51,7 @@ class DecodeConfig:
     tokens_per_second: float = 10.0
     min_new_tokens_cap: int = 64
     max_new_tokens_cap: int = 440
-    batch_size: int = 1           # beam 5 x batch 4 ran out of memory on a 15 GB T4
+    batch_size: int = 2           # clips per batch, 5 beams each
     dtype: str = "float16"
 
 
@@ -99,10 +99,15 @@ class WhisperASR:
         c = self.cfg
         feats = self.features(audios)
         longest = max(len(a) for a in audios) / 16_000
+        # Plain beam search from GenerationMixin, with the Whisper prefix as decoder input. Whisper's own
+        # generate() (transformers 5.x) copies each clip num_return times and beam-searches every copy, so
+        # all N "hypotheses" came back identical (and it cost 5x the time and memory).
+        from transformers.generation.utils import GenerationMixin
+        prefix = self.torch.tensor([self.prefix] * len(audios), device=self.device)
         with self.torch.inference_mode():
-            gen = self.model.generate(input_features=feats, language=c.language, task="transcribe",
-                                      num_beams=c.num_beams, num_return_sequences=c.num_return,
-                                      do_sample=False, max_new_tokens=self._max_new(longest))
+            gen = GenerationMixin.generate(self.model, input_features=feats, decoder_input_ids=prefix,
+                                           num_beams=c.num_beams, num_return_sequences=c.num_return,
+                                           do_sample=False, max_new_tokens=self._max_new(longest))
         seqs = gen if self.torch.is_tensor(gen) else gen["sequences"]
         if seqs.shape[0] != len(audios) * c.num_return:
             raise RuntimeError(f"expected {len(audios) * c.num_return} sequences, got {seqs.shape[0]}; "
