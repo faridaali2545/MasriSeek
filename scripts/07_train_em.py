@@ -1,10 +1,12 @@
 """Person 2: train the Egyptian error model with EM and log the training curves.
 
-  # main model: EG-train + MGB-3 + perturbed EG-train
-  python scripts/07_train_em.py --name edit_eg --train eg_train --extra mgb3 \
-      --perturbed snr20 snr10 snr5 speed0.9 speed1.1 phone
-  # ablations / Q3 (equal character budgets)
-  python scripts/07_train_em.py --name edit_eg_only --train eg_train
+  # main model: EG-train only (chosen on EG-dev, see CHANGES.md)
+  python scripts/07_train_em.py --name edit_eg --train eg_train
+  # ablations: the planned recipe and its two parts
+  python scripts/07_train_em.py --name edit_eg_full --train eg_train --extra mgb3 --perturbed snr10 phone
+  python scripts/07_train_em.py --name edit_eg_pert --train eg_train --perturbed snr10 phone
+  python scripts/07_train_em.py --name edit_eg_mgb3 --train eg_train --extra mgb3
+  # Q3 (equal character budgets)
   python scripts/07_train_em.py --name q3_eg --train eg_train --budget-from ma_train
   python scripts/07_train_em.py --name q3_ma --train ma_train --budget-from ma_train
 

@@ -40,7 +40,7 @@ whisper:
   batch_size: 2            # clips per batch, 5 beams each (fits a 15 GB T4 in fp16)
   dtype: float16
 
-perturbations: [snr10, phone]   # EG-train only; the 2-week path keeps two of the six conditions
+perturbations: [snr10, phone]   # EG-train only; the 2-week path keeps two of the six conditions. Since 4 Dec used only by the ablations edit_eg_pert / edit_eg_full (CHANGES.md)
 
 em:
   init: flat               # flat (main; full learning curve) | viterbi (ablation: hard-count start)
