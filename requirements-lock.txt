@@ -1,0 +1,5 @@
+# Versions from the Kaggle smoke test (4 Dec 2026, T4, Python 3.13): Whisper large-v3 5-best works with these.
+accelerate==1.15.0
+datasets==4.8.5
+torch==2.11.0
+transformers==5.20.2
