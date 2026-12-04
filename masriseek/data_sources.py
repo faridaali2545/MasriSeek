@@ -77,7 +77,8 @@ def casablanca_manifest(dialect: str = "Egypt", splits=("validation", "test"), c
     ``nonspeech`` clips (tag-only transcripts) stay in the index as distractors but are
     skipped by WER/CER, training pairs and query generation (their reference is empty).
     """
-    corpus = f"casablanca_{dialect[:2].lower()}"
+    # Arabic dialect codes, not the first two letters ("Morocco" -> "ma", which the split names use)
+    corpus = "casablanca_" + {"Egypt": "eg", "Morocco": "ma"}.get(dialect, dialect[:2].lower())
     out = []
     for sp in splits:
         ds = load_hf(CASABLANCA, dialect, sp, cache_dir)
