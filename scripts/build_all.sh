@@ -13,12 +13,25 @@ $PY scripts/06_baselines.py --split eg_dev --tune
 $PY scripts/08_stage1.py --split eg_dev --only S1-U
 $PY scripts/13_gate.py --split eg_dev
 
-EXTRA=""; PERT=""
-[[ -s cache/nbest/mgb3.jsonl ]] && EXTRA="--extra mgb3"
-for c in snr10 phone; do [[ -s cache/nbest/casablanca_eg_$c.jsonl ]] && PERT="$PERT $c"; done
-[[ -n "$PERT" ]] && PERT="--perturbed$PERT"
-$PY scripts/07_train_em.py --name edit_eg --train eg_train $EXTRA $PERT
+# main error model: EG-train only (chosen on EG-dev, see CHANGES.md)
+$PY scripts/07_train_em.py --name edit_eg --train eg_train
 $PY scripts/08_stage1.py --split eg_dev --model edit_eg
+
+# training-data ablations: perturbed EG-train copies and MGB-3 train, alone and together
+PERT=""
+for c in snr10 phone; do [[ -s cache/nbest/casablanca_eg_$c.jsonl ]] && PERT="$PERT $c"; done
+if [[ -n "$PERT" ]]; then
+  $PY scripts/07_train_em.py --name edit_eg_pert --train eg_train --perturbed $PERT
+  $PY scripts/08_stage1.py --split eg_dev --model edit_eg_pert --only S1
+fi
+if [[ -s cache/nbest/mgb3.jsonl ]]; then
+  $PY scripts/07_train_em.py --name edit_eg_mgb3 --train eg_train --extra mgb3
+  $PY scripts/08_stage1.py --split eg_dev --model edit_eg_mgb3 --only S1
+  if [[ -n "$PERT" ]]; then
+    $PY scripts/07_train_em.py --name edit_eg_full --train eg_train --extra mgb3 --perturbed $PERT
+    $PY scripts/08_stage1.py --split eg_dev --model edit_eg_full --only S1
+  fi
+fi
 
 if [[ -s cache/verify/eg_dev.jsonl ]]; then
   $PY scripts/10_fuse.py

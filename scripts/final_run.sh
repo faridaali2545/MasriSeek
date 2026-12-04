@@ -47,5 +47,6 @@ if [[ "$MODE" == "after" || "$MODE" == "dry" ]]; then
   [[ -s runs/$MAIN/S1__q3_eg.tsv && -s runs/$MAIN/S1__q3_ma.tsv ]] && SEC="$SEC S1__q3_eg:S1__q3_ma"
   $PY scripts/12_significance.py --split "$MAIN" --primary S2 B2-5b --secondary $SEC
   $PY scripts/14_minimal_pairs.py --split "$MAIN" --model edit_eg $FLAG
-  echo "done: results/tables/$MAIN.md, $MAIN.significance.json, minimal_pairs_$MAIN.json"
+  $PY scripts/15_error_analysis.py --split "$MAIN" --system S2 $FLAG
+  echo "done: results/tables/$MAIN.md, $MAIN.significance.json, minimal_pairs_$MAIN.json, error_analysis_$MAIN.json"
 fi
