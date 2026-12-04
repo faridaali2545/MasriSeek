@@ -51,7 +51,7 @@ class DecodeConfig:
     tokens_per_second: float = 10.0
     min_new_tokens_cap: int = 64
     max_new_tokens_cap: int = 440
-    batch_size: int = 4           # beam 5 x batch 4 fits a 16 GB T4 in fp16
+    batch_size: int = 1           # beam 5 x batch 4 ran out of memory on a 15 GB T4
     dtype: str = "float16"
 
 
