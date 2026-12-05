@@ -4,6 +4,7 @@ import json
 import numpy as np
 from common import CFG, p, queries
 
+from masriseek.calibrate import from_dict, posterior
 from masriseek.fusion import Fusion, grouped_folds
 from masriseek.io import read_jsonl, read_run
 
@@ -83,3 +84,16 @@ def absent_candidates(split: str, system: str):
 def columns(F, cols):
     X = np.column_stack([F[c] for c in cols])
     return X[:, 0] if X.shape[1] == 1 else X
+
+
+def probabilities(cands, rel, qtexts, cal):
+    qlen = {q: max(len(t.replace(" ", "")), 1) for q, t in qtexts.items()}
+    q, F, y = table(cands, rel, qlen)
+    prob = posterior(from_dict(cal).llr(columns(F, cal["features"])), cal["prior"])
+    return by_query(q, np.array([c[1] for c in cands]), prob)
+
+
+def top1(cands_by_q, qids, rel):
+    p1 = [cands_by_q[q][0][1] if q in cands_by_q else 0.0 for q in qids]   # no candidate: p = 0
+    ok = [bool(q in cands_by_q and cands_by_q[q][0][0] in rel.get(q, set())) for q in qids]
+    return np.array(p1), np.array(ok)
