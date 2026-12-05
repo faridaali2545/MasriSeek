@@ -3,6 +3,9 @@
 Run locally (licence: never publish Casablanca audio):
   python demo/app.py --split eg_test --model edit_eg              # CPU, stage 1 only
   python demo/app.py --split eg_test --model edit_eg --verify     # GPU, full S2
+  python demo/app.py --split eg_test --model edit_eg --cached-verify
+      # CPU, full S2 for the split's own queries: Whisper verification scores computed on GPU by
+      # 09_verify.py (cache/verify/<split>.jsonl); any other query falls back to stage 1
 """
 import argparse
 import sys
@@ -14,7 +17,7 @@ sys.path.insert(0, str(ROOT / "scripts"))
 sys.path.insert(0, str(ROOT / "demo"))
 
 import gradio as gr  # noqa: E402
-from common import corpus_of, manifest, p, split_index  # noqa: E402
+from common import CFG, corpus_of, manifest, p, split_index  # noqa: E402
 from engine import Engine, load_b2_params  # noqa: E402
 
 from masriseek.data_sources import AudioSource  # noqa: E402
@@ -24,7 +27,7 @@ EXAMPLES = ["مصاريف الجامعة", "الامتحانات", "عايز ا�
 N = 5
 
 
-def build(split: str, model_name: str, verify: bool):
+def build(split: str, model_name: str, verify: bool, cached: bool = False):
     idx = split_index(split, 5)
     model = EditModel.load(str(p("models", f"{model_name}.npz")))
     m = manifest(corpus_of(split))
@@ -47,8 +50,22 @@ def build(split: str, model_name: str, verify: bool):
                 raw = c.raws[br]
                 enc = asr.encode(asr.features([src.get(m[cid])]))
                 (lo, no), (ls, ns) = asr.score_texts(enc, [raw, splice(raw, s, e, q_raw)])
-                out[cid] = ls / max(ns, 1) - lo / max(no, 1)
+                n_q = len(asr.tok.encode(" " + q_raw.strip(), add_special_tokens=False))
+                out[cid] = {"delta_sum": ls - lo, "delta_tok": ls / max(ns, 1) - lo / max(no, 1),
+                            "delta_q": (ls - lo) / max(n_q, 1)}[CFG["verify"]["feature"]]
             return out
+    elif cached:
+        import json
+
+        from masriseek.io import iter_jsonl
+        from masriseek.normalize import normalize
+        fusion = json.loads(p("models", "fusion.json").read_text())
+        stored = {}
+        for r in iter_jsonl(p("cache", "verify", f"{split}.jsonl")):
+            stored.setdefault(normalize(r["query_raw"]), {})[r["clip_id"]] = r[CFG["verify"]["feature"]]
+
+        def verifier(qn, q_raw, top):
+            return stored.get(qn)
     eng = Engine(idx, model, load_b2_params(str(p("configs", "tuned_baselines.json"))), N, fusion, verifier)
 
     def run(query):
@@ -92,6 +109,8 @@ if __name__ == "__main__":
     ap.add_argument("--split", default="eg_test")
     ap.add_argument("--model", default="edit_eg")
     ap.add_argument("--verify", action="store_true")
+    ap.add_argument("--cached-verify", dest="cached", action="store_true",
+                    help="use the GPU verification scores already in cache/verify for the split's queries")
     ap.add_argument("--share", action="store_true", help="public link: do NOT use with Casablanca audio")
     a = ap.parse_args()
-    build(a.split, a.model, a.verify).launch(share=a.share)
+    build(a.split, a.model, a.verify, a.cached).launch(share=a.share)

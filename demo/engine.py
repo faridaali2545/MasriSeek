@@ -44,7 +44,7 @@ class Engine:
         self.s1 = EditSearcher(model, index, 5, False, "lse", 1.0)
         self.n_show = n_show
         self.fusion = fusion          # dict from models/fusion.json, used only with a verifier
-        self.verifier = verifier      # callable(query_norm, query_raw, [(clip_id, s1, best_rank)]) -> {clip_id: delta}
+        self.verifier = verifier      # callable(query_norm, query_raw, [(clip_id, s1, best_rank)]) -> {clip_id: delta} or None
 
     def _hits(self, query_norm: str, items: list[tuple[str, float]], best_rank: dict | None = None) -> list[Hit]:
         out = []
@@ -64,9 +64,13 @@ class Engine:
         s1 = sorted(self.s1.search(qn), key=lambda t: (-t[1], t[0]))
         best = dict(self.s1.last_best_rank)
         mode = "S1 (fast mode)"
+        deltas = None
         if self.verifier is not None and self.fusion is not None:
             top = [(cid, sc, best[cid]) for cid, sc in s1[:20]]
             deltas = self.verifier(qn, query, top)
+            if deltas is None:
+                mode = "S1 (no verification for this query)"
+        if deltas is not None:
             w, mu, sd, fill = (self.fusion[k] for k in ("weights", "mean", "std", "fill"))
             feats = self.fusion["features"]
 
