@@ -44,7 +44,10 @@ def qrels(split: str) -> dict[str, set[str]]:
 
 
 def corpus_of(split: str) -> str:
-    return {"eg": "casablanca_eg", "ma": "casablanca_ma", "mgb3": "mgb3", "dacs": "dacs"}[split.split("_")[0]]
+    corpora = {"eg": "casablanca_eg", "ma": "casablanca_ma", "mgb3": "mgb3", "dacs": "dacs",
+               "mgb3u": "mgb3u"}                                                   # v2: official MGB-3 untouched
+    corpora.update({c: f"casablanca_{c}" for c in ("dz", "jo", "mr", "ps", "ae", "ye")})  # v2: six dialects
+    return corpora[split.split("_")[0]]
 
 
 def split_index(split: str, n_best: int = 5):
