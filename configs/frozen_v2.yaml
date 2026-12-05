@@ -1,0 +1,71 @@
+# MasriSeek v2 configuration (spec-v2). DRAFT until the commit tagged `spec-v2` (planned Thu 10 Dec 2026).
+# configs/frozen.yaml (spec-v1) stays as it is: v2 scripts read both files. Values marked null are chosen on
+# development data (eg_dev, plus mgb3_test as a second development set) and filled in before the tag.
+# After the tag every change goes in CHANGES.md and makes the claims it touches post-hoc.
+
+status: draft
+
+data:
+  untouched:                       # never scored before the spec-v2 run; guarded as *_test splits
+    mgb3u_test: {corpus: mgb3u, note: "23 official MGB-3 dev+test programmes absent from our copy"}
+    ma_test: {corpus: casablanca_ma}
+    dz_test: {corpus: casablanca_dz}
+    jo_test: {corpus: casablanca_jo}
+    mr_test: {corpus: casablanca_mr}
+    ps_test: {corpus: casablanca_ps}
+    ae_test: {corpus: casablanca_ae}
+    ye_test: {corpus: casablanca_ye}
+  development: [eg_dev, mgb3_test]  # mgb3_test: v1 results already seen, so it serves v2 development only
+  decoding: same as spec-v1         # whisper block of frozen.yaml, unchanged (large-v3, beam 5, 5 returns, batch 2, fp16)
+
+relevance:
+  mgb3u_primary_min_refs: 2        # relevant if the normalized query is in >= 2 of the 4 references
+  mgb3u_lenient_min_refs: 1        # D-2 sensitivity
+  mgb3u_strict_min_refs: 3         # D-2 sensitivity
+  mgb3u_query_min_refs: 3          # queries come only from n-grams in >= 3 references of the anchor clip
+
+queries:
+  target: {mgb3u_test: 500, ma_test: 300, dz_test: 200, jo_test: 200, mr_test: 200, ps_test: 200,
+           ae_test: 200, ye_test: 200}
+  absent_per_index: 100            # C-3: phrases that occur in no clip of that index
+  sha256: {}                       # filled on Tue 8 Dec; the query files stay in the private cache
+
+trust:                             # workstream A
+  candidates: top20                # calibrated on each query's top 20 (the list S2 verifies)
+  calibrator: null                 # platt | gmm_bic, chosen by cross-validated Cllr (GroupKFold by query, 5 folds)
+  gmm_max_components: 4
+  beta: 40                         # clip-level ATWV, MATERIAL's value; sensitivity at 10, 25, 100, 999.9
+  decision: qst                    # YES if p >= beta*N/(|C| + (beta-1)*N), N = sum of p over the top 20
+  badge_target_precision: 0.90     # tau = smallest value whose one-sided 95% Clopper-Pearson bound >= target
+  tau: null
+  abstain_max_present_rate: 0.05   # tau_abs: at most 5% of present development queries abstain
+  tau_abs: null
+  strata_cutpoints: null           # tertiles of WADA-SNR, duration and speaking rate, fixed on eg_dev
+  min_stratum_queries: 30          # smaller strata are listed without intervals
+  audit: {n_badge: 100, n_control: 50, raters: 2}
+
+prosody:                           # workstream C
+  time_step_s: 0.01
+  first_pass_hz: {M: [60, 400], F: [100, 500], Missing: [60, 500]}
+  second_pass: {floor_q25_factor: 0.75, ceiling_q75_factor: 1.5}
+  min_voiced_ratio: 0.30
+  pyin: {fmin: 60, fmax: 500, frame_length: 1024, hop_length: 160}
+  final_slope_windows_s: [0.2, 0.3, 0.5]
+  features: null                   # final feature set, chosen by grouped CV on the 641 snippet-clean EG clips
+  threshold: null
+
+s3:                                # workstream E (optional)
+  register_if_gain: 0.01           # MRR@10 over S2 in 5-fold CV on eg_dev
+  registered: null
+  top_k: 50
+
+scale:                             # workstream D
+  ladder_sizes: [1900, 4000, 8000, 16700]
+  seeds: [13, 14, 15]
+
+stats:
+  primary: {claim: P1, test: paired_randomization, n_perm: 10000, alpha: 0.05, sided: two}
+  holm_families:
+    retrieval: [S-1, S-2, S-3, S-4, S-5]
+    prosody: [Q-1, Q-2, Q-3, Q-4]
+  n_boot: 10000

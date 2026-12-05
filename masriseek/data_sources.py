@@ -19,6 +19,11 @@ from .splits import seg_prefix
 SR = 16_000
 CASABLANCA = "UBC-NLP/Casablanca"
 MGB3_HF = "MightyStudent/Egyptian-ASR-MGB-3"
+MGB3_OFFICIAL = "ArabicSpeech/MGB-3"   # v2: official adapt/dev/test, four references on dev and test
+
+# Casablanca config -> code used in corpus and split names
+DIALECT_CODES = {"Egypt": "eg", "Morocco": "ma", "Algeria": "dz", "Jordan": "jo", "Mauritania": "mr",
+                 "Palestine": "ps", "UAE": "ae", "Yemen": "ye"}
 
 
 def decode_audio_cell(cell: dict, target_sr: int = SR) -> np.ndarray:
@@ -77,8 +82,11 @@ def casablanca_manifest(dialect: str = "Egypt", splits=("validation", "test"), c
     ``nonspeech`` clips (tag-only transcripts) stay in the index as distractors but are
     skipped by WER/CER, training pairs and query generation (their reference is empty).
     """
-    # Arabic dialect codes, not the first two letters ("Morocco" -> "ma", which the split names use)
-    corpus = "casablanca_" + {"Egypt": "eg", "Morocco": "ma"}.get(dialect, dialect[:2].lower())
+    # ISO 3166 country codes, which the split names use ("ma_test", "dz_train" ...). Never the first
+    # two letters: "Mauritania"[:2] would be "ma", Morocco's code.
+    if dialect not in DIALECT_CODES:
+        raise ValueError(f"unknown Casablanca config {dialect!r}; expected one of {sorted(DIALECT_CODES)}")
+    corpus = "casablanca_" + DIALECT_CODES[dialect]
     out = []
     for sp in splits:
         ds = load_hf(CASABLANCA, dialect, sp, cache_dir)
@@ -135,6 +143,71 @@ def mgb3_manifest(cache_dir: str | None = None, level: str = "standard",
             "has_latin": has_latin(ref),
             "hf_name": MGB3_HF, "hf_config": None, "hf_split": "train", "hf_index": i,
         })
+    return out
+
+
+# ------------------------------------------------------------- MGB-3 official (v2: MGB-3u)
+_PROGRAMME = re.compile(r"(.+?)_first_12min")
+
+
+def mgb3_programme(name: str) -> str:
+    """Programme ID from an MGB-3 file or segment name: 'comedy_75_first_12min_0.000_8.190' -> 'comedy_75'."""
+    m = _PROGRAMME.match(name or "")
+    return m.group(1) if m else (name or "")
+
+
+def _hf_parquet_column(repo: str, pattern: str, column: str, field: str | None = None) -> list:
+    """One column of a HF dataset's parquet files, read remotely (no audio download)."""
+    import pyarrow.parquet as pq
+    from huggingface_hub import HfFileSystem
+    fs = HfFileSystem()
+    files = sorted(f for f in fs.glob(f"datasets/{repo}/{pattern}"))
+    out = []
+    for f in files:
+        # a nested field ("audio.path") is read on its own, without the audio bytes beside it
+        tab = pq.read_table(fs.open(f), columns=[f"{column}.{field}" if field else column])
+        out += tab.column(0).to_pylist()
+    return out
+
+
+def mgb3_copy_programmes() -> set[str]:
+    """Programmes in our MGB-3 HF copy, from the file names in its ``audio.path`` column."""
+    return {mgb3_programme(x) for x in _hf_parquet_column(MGB3_HF, "data/*.parquet", "audio", "path")}
+
+
+def mgb3_official_manifest(splits=("dev", "test"), exclude: set[str] | None = None,
+                           level: str = "standard") -> list[dict]:
+    """One record per segment of official MGB-3, skipping programmes in ``exclude``.
+
+    Dev and test carry four independent transcripts: ``refs_raw`` / ``refs_norm`` hold all four (v2
+    relevance rules count how many contain a query). ``ref_raw`` / ``ref_norm`` are annotator 1, so the
+    v1 scripts (WER, baselines) run unchanged. Segment IDs encode programme and times, so ``group`` is
+    the programme and ``duration`` comes from the ID.
+    """
+    import pyarrow.parquet as pq
+    from huggingface_hub import HfFileSystem
+    fs = HfFileSystem()
+    exclude = exclude or set()
+    out = []
+    for sp in splits:
+        f = pq.ParquetFile(fs.open(f"datasets/{MGB3_OFFICIAL}/data/{sp}.parquet"))
+        cols = [c for c in f.schema_arrow.names if c != "audio"]
+        rows = f.read(columns=cols).to_pylist()
+        ref_cols = sorted(c for c in cols if c.startswith("text"))
+        for i, row in enumerate(rows):
+            prog = mgb3_programme(row["id"])
+            if prog in exclude:
+                continue
+            start, end = (float(x) for x in row["id"].rsplit("_", 2)[-2:])
+            raws = [strip_markup(row[c]) for c in ref_cols]
+            norms = [normalize(r, level) for r in raws]
+            out.append({
+                "clip_id": row["id"], "corpus": "mgb3u", "split": sp, "group": prog,
+                "duration": round(end - start, 3), "gender": "Missing",
+                "ref_raw": raws[0], "ref_norm": norms[0], "refs_raw": raws, "refs_norm": norms,
+                "nonspeech": not any(norms), "has_latin": any(has_latin(r) for r in raws),
+                "hf_name": MGB3_OFFICIAL, "hf_config": None, "hf_split": sp, "hf_index": i,
+            })
     return out
 
 

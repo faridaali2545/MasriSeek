@@ -14,6 +14,11 @@ splits.<prefix>_train_fraction of all validation clips.
 Single-split corpora (the MGB-3 HF copy): <prefix>_train / <prefix>_test by group, with
 splits.<prefix>_test_fraction of the clips held out. Run it after data/mgb3_programme_starts.txt
 exists, so the groups are programmes; otherwise every clip is its own group (disclose that).
+
+v2 held-out corpora (--all-test): every clip of the manifest becomes <prefix>_test, so the test
+guard protects it until the spec-v2 run:
+  python scripts/02_splits.py --corpus mgb3u --prefix mgb3u --all-test
+Dialects without their own splits.<prefix>_train_fraction use eg_train_fraction (0.7).
 """
 import argparse
 
@@ -26,17 +31,22 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--corpus", required=True)
     ap.add_argument("--prefix", required=True)
+    ap.add_argument("--all-test", action="store_true", help="v2: the whole manifest is <prefix>_test")
     a = ap.parse_args()
     m = manifest(a.corpus)
     group = lambda c: m[c]["group"]  # noqa: E731
     splits = {r["split"] for r in m.values()}
     out = p("data", "splits")
 
-    if {"validation", "test"} <= splits:
+    if a.all_test:
+        test = sorted(m)
+        named = (("test", test),)
+        print(f"{a.prefix}: test {len(test)} clips (whole manifest); {len({group(c) for c in test})} groups")
+    elif {"validation", "test"} <= splits:
         val = sorted(c for c, r in m.items() if r["split"] == "validation")
         test = sorted(c for c, r in m.items() if r["split"] == "test")
         shared = group_overlap(val, test, group)
-        frac = CFG["splits"][f"{a.prefix}_train_fraction"]
+        frac = CFG["splits"].get(f"{a.prefix}_train_fraction", CFG["splits"]["eg_train_fraction"])
         train, dev = grouped_split(val, frac, seed=CFG["seed"], group_fn=group, force_second=shared)
         assert not group_overlap(train, dev, group), "a group crosses train/dev"
         assert not group_overlap(train, test, group), "a train snippet also occurs in test"

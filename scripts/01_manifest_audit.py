@@ -3,6 +3,11 @@
   python scripts/01_manifest_audit.py --corpus casablanca --dialect Egypt
   python scripts/01_manifest_audit.py --corpus casablanca --dialect Morocco
   python scripts/01_manifest_audit.py --corpus mgb3 --with-audio
+  python scripts/01_manifest_audit.py --corpus casablanca --dialect Algeria     # v2: six more dialects
+  python scripts/01_manifest_audit.py --corpus mgb3u      # v2: official MGB-3 programmes not in our copy
+
+mgb3u also writes data/mgb3u_programmes.txt (programme IDs only) and checks for leakage against the
+MGB-3 copy: no shared programme, and no reference of 6+ words found inside a copy transcript.
 """
 import argparse
 import statistics
@@ -10,8 +15,27 @@ from collections import Counter, defaultdict
 
 from common import CFG, p
 
-from masriseek.data_sources import AudioSource, casablanca_manifest, mgb3_manifest
-from masriseek.io import write_jsonl
+from masriseek.data_sources import (AudioSource, casablanca_manifest, mgb3_copy_programmes, mgb3_manifest,
+                                    mgb3_official_manifest)
+from masriseek.io import iter_jsonl, write_jsonl
+
+
+def mgb3u_leakage(recs: list[dict], copy_programmes: set[str]) -> None:
+    """Print the leakage audit of MGB-3u against our MGB-3 copy (both numbers must be 0)."""
+    shared = {r["group"] for r in recs} & copy_programmes
+    print(f"\nleakage: programmes shared with the MGB-3 copy: {len(shared)}")
+    copy_file = p("data", "manifest", "mgb3.jsonl")
+    if not copy_file.exists():
+        print("leakage: data/manifest/mgb3.jsonl missing, transcript check skipped")
+        return
+    copy_text = "\n".join(r["ref_norm"] for r in iter_jsonl(copy_file))
+    long_refs = {n for r in recs for n in r["refs_norm"] if len(n.split()) >= 6}
+    found = sum(n in copy_text for n in long_refs)
+    print(f"leakage: references of 6+ words found inside a copy transcript: {found} of {len(long_refs)}")
+    four = [r for r in recs if len(r["refs_norm"]) == 4 and all(r["refs_norm"])]
+    same = sum(len(set(r["refs_norm"])) == 1 for r in four)
+    print(f"references: {len(four)} segments with 4 non-empty references; all four identical after "
+          f"normalization: {same} ({same / max(len(four), 1):.1%})")
 
 
 def audit(recs: list[dict]) -> None:
@@ -44,7 +68,7 @@ def audit(recs: list[dict]) -> None:
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--corpus", choices=["casablanca", "mgb3"], required=True)
+    ap.add_argument("--corpus", choices=["casablanca", "mgb3", "mgb3u"], required=True)
     ap.add_argument("--dialect", default="Egypt")
     ap.add_argument("--with-audio", action="store_true", help="decode audio to fill durations (MGB-3)")
     ap.add_argument("--cache-dir", default=None)
@@ -53,6 +77,15 @@ def main():
     if a.corpus == "casablanca":
         recs = casablanca_manifest(a.dialect, cache_dir=a.cache_dir, level=level)
         name = recs[0]["corpus"]
+    elif a.corpus == "mgb3u":
+        copy_programmes = mgb3_copy_programmes()
+        recs = mgb3_official_manifest(("dev", "test"), exclude=copy_programmes, level=level)
+        name = "mgb3u"
+        progs = sorted({r["group"] for r in recs})
+        p("data", "mgb3u_programmes.txt").write_text("\n".join(progs) + "\n", encoding="utf-8")
+        print(f"{len(progs)} official MGB-3 dev/test programmes are not in our copy "
+              f"({len(copy_programmes)} copy programmes); IDs in data/mgb3u_programmes.txt")
+        mgb3u_leakage(recs, copy_programmes)
     else:
         starts_file = p("data", "mgb3_programme_starts.txt")
         starts = ([int(x) for x in starts_file.read_text().split() if x.strip().isdigit()]
