@@ -32,16 +32,27 @@ queries:
 
 trust:                             # workstream A
   candidates: top20                # calibrated on each query's top 20 (the list S2 verifies)
-  calibrator: null                 # platt | gmm_bic, chosen by cross-validated Cllr (GroupKFold by query, 5 folds)
+  # chosen on eg_dev + mgb3_test by pooled out-of-fold Cllr (GroupKFold by query, 5 folds) among
+  # platt / gmm_bic on the raw score and on the within-query log-softmax (lsm), and logreg on
+  # [lsm, gap to the best, log query length] with and without the raw score. The population is the
+  # present queries plus 100 absent queries per index (16_absent_queries.py); a badge on an absent
+  # query counts as wrong. Parameters in models/calibrator.json. S2 is provisional until its absent
+  # queries are verified (gpu_jobs.ipynb job D).
+  calibrator: {S2: null, B2-5b: "logreg[score,lsm,gap,loglen]"}
   gmm_max_components: 4
   beta: 40                         # clip-level ATWV, MATERIAL's value; sensitivity at 10, 25, 100, 999.9
   decision: qst                    # YES if p >= beta*N/(|C| + (beta-1)*N), N = sum of p over the top 20
   badge_target_precision: 0.90     # tau = smallest value whose one-sided 95% Clopper-Pearson bound >= target
-  tau: null
+  badge_power_min: 0.80            # ... and whose test claim has >= 80% power: dev precision as the truth,
+  badge_power_index: mgb3u_test    # dev coverage x (its queries + absent queries) badges on this index
+  tau: {S2: null, B2-5b: 0.755}    # out-of-fold top-1 probabilities; B2-5b: 277 of 650 dev queries, precision 0.946, power 0.84
   abstain_max_present_rate: 0.05   # tau_abs: at most 5% of present development queries abstain
-  tau_abs: null
-  strata_cutpoints: null           # tertiles of WADA-SNR, duration and speaking rate, fixed on eg_dev
+  tau_abs: {S2: null, B2-5b: 0.086}  # B2-5b rejects 33-34% of absent queries at this value
+  # tertiles of WADA-SNR (dB), duration (s) and speaking rate (reference characters per second) over
+  # eg_dev's speech clips (19_covariates.py, results/v2/strata_cuts.json); a query takes its anchor clip's strata
+  strata_cutpoints: {snr: [13.43, 19.29], duration: [1.93, 3.92], rate: [10.80, 13.01]}
   min_stratum_queries: 30          # smaller strata are listed without intervals
+  min_stratum_clusters: 5          # so are strata from fewer query groups (one programme has no spread)
   audit: {n_badge: 100, n_control: 50, raters: 2}
 
 prosody:                           # workstream C

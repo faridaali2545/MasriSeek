@@ -144,14 +144,20 @@ def _is_subphrase(a: tuple, b: tuple) -> bool:
 
 
 def generate_queries(clips: Sequence[ClipText], split: str, cfg: QueryConfig | None = None,
-                     group_of=lambda cid: cid.split("_")[0]) -> list[dict]:
-    """Build the automatic query set for one split. Deterministic for a given seed."""
+                     group_of=lambda cid: cid.split("_")[0], rel_of=None, anchors_of=None) -> list[dict]:
+    """Build the automatic query set for one split. Deterministic for a given seed.
+
+    v2 (several references per clip): ``rel_of(key)`` gives the relevant clips under the chosen rule and
+    ``anchors_of(key)`` the clips a query may be drawn from; both default to the one-reference rule.
+    """
     cfg = cfg or QueryConfig()
     idx = PhraseIndex(clips, max_n=cfg.max_n)
+    rel_of = rel_of or (lambda key: idx.key_clips[key])
+    anchors_of = anchors_of or rel_of
     rng = random.Random(cfg.seed)
     buckets: dict[int, list[tuple]] = defaultdict(list)
     for key in sorted(idx.key_clips):  # sorted -> deterministic before shuffling
-        if _is_candidate(key, len(idx.key_clips[key]), idx, cfg):
+        if _is_candidate(key, len(rel_of(key)), idx, cfg):
             buckets[len(key)].append(key)
     for n in buckets:
         rng.shuffle(buckets[n])
@@ -161,12 +167,15 @@ def generate_queries(clips: Sequence[ClipText], split: str, cfg: QueryConfig | N
     selected: list[tuple[tuple, str]] = []
 
     def try_add(key: tuple) -> bool:
-        rel = idx.key_clips[key]
+        rel = rel_of(key)
+        anchors = anchors_of(key)
+        if not anchors:
+            return False
         for c in rel:
             for s in chosen_by_clip[c]:
                 if _is_subphrase(s, key) or _is_subphrase(key, s):
                     return False
-        anchor = min(sorted(rel), key=lambda c: anchored[c])
+        anchor = min(sorted(anchors), key=lambda c: anchored[c])
         if anchored[anchor] >= cfg.max_anchored_per_clip:
             return False
         anchored[anchor] += 1
@@ -194,7 +203,7 @@ def generate_queries(clips: Sequence[ClipText], split: str, cfg: QueryConfig | N
     for k, (key, anchor) in enumerate(sorted(selected, key=lambda t: (len(t[0]), t[0]))):
         exact = [(cid, i) for cid, i, ex in idx.key_occ[key] if ex]
         text_raw = idx.clips[exact[0][0]].raw_span(exact[0][1], len(key)) if exact else None
-        rel = sorted(idx.key_clips[key])
+        rel = sorted(rel_of(key))
         out.append({
             "qid": f"{split}-{k:04d}",
             "split": split,
