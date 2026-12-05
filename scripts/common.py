@@ -25,7 +25,12 @@ def manifest(name: str) -> dict[str, dict]:
 
 
 def ids(split: str) -> list[str]:
-    """data/splits/<split>.txt, e.g. eg_train, eg_dev, eg_test, ma_train."""
+    """data/splits/<split>.txt, e.g. eg_train, eg_dev, eg_test, ma_train.
+
+    v2: an absent-query set "<corpus>_absent_<split>" (eg_absent_dev, mgb3_absent_test) searches the
+    clips of "<corpus>_<split>"; only its queries file is its own.
+    """
+    split = split.replace("_absent_", "_")
     return read_ids(str(p("data", "splits", f"{split}.txt")))
 
 
