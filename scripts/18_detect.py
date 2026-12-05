@@ -25,9 +25,9 @@ import numpy as np
 import yaml
 from common import CFG, guard_test, ids, p, qrels, queries
 from scipy.stats import beta as beta_dist
-from trust import absent_candidates, absent_name, by_query, columns, run_candidates, s2_candidates, table
+from trust import absent_candidates, absent_name, probabilities, run_candidates, s2_candidates, top1
 
-from masriseek.calibrate import cp_lower, from_dict, posterior
+from masriseek.calibrate import cp_lower
 from masriseek.detection import atwv, det_points, mtwv_otwv, risk_coverage
 from masriseek.io import read_run
 from masriseek.metrics import per_query
@@ -42,19 +42,6 @@ def cp_interval(k: int, n: int, level: float = 0.95) -> tuple[float, float]:
     lo = 0.0 if k == 0 else float(beta_dist.ppf(a / 2, k, n - k + 1))
     hi = 1.0 if k == n else float(beta_dist.ppf(1 - a / 2, k + 1, n - k))
     return lo, hi
-
-
-def probabilities(cands, rel, qtexts, cal):
-    qlen = {q: max(len(t.replace(" ", "")), 1) for q, t in qtexts.items()}
-    q, F, y = table(cands, rel, qlen)
-    prob = posterior(from_dict(cal).llr(columns(F, cal["features"])), cal["prior"])
-    return by_query(q, np.array([c[1] for c in cands]), prob)
-
-
-def top1(cands_by_q, qids, rel):
-    p1 = [cands_by_q[q][0][1] if q in cands_by_q else 0.0 for q in qids]   # no candidate: p = 0
-    ok = [bool(q in cands_by_q and cands_by_q[q][0][0] in rel.get(q, set())) for q in qids]
-    return np.array(p1), np.array(ok)
 
 
 def label_uncertainty(split: str, qs: list[dict], n_boot: int, seed: int) -> dict | None:
