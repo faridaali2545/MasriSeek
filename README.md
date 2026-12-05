@@ -7,6 +7,31 @@ Whisper large-v3 stays frozen; we train a small character-level error model with
 DSAI 456 Speech Recognition · Ahmed Moatasem, Omar Zayed, Farida Ali, Malak Khaled.
 The implementation plan (doc) is the source of truth for scope, schedule and rules.
 
+## Results
+
+From the single test run (commit tagged `final-run`), MRR@10:
+
+| System | Casablanca EG-test (300 queries) | MGB-3 test, out of domain (200 queries) |
+| --- | --- | --- |
+| B0 exact match on the 1-best | 0.443 | 0.542 |
+| B2 character n-gram + fuzzy search on the 5-best (best baseline) | 0.805 | 0.853 |
+| S1 learned error model on the 5-best | 0.797 | 0.846 |
+| **S2 = S1 + Whisper verification of the top 20** | **0.833** | **0.887** |
+| O1 B2 on the human transcripts (ceiling) | 0.998 | 0.987 |
+
+Whisper large-v3 WER on EG-test: 46.6% (CER 19.2%).
+
+* **Registered test:** S2 vs B2-5b on EG-test, +0.028 (paired randomization p = 0.036, 95% CI
+  +0.002 to +0.053). Significant, but below the +0.05 registered as the target, so the target is not met.
+* **Q1:** the error model alone does not beat fuzzy search on the same 5-best (-0.008, not significant).
+* **Q2:** Whisper verification adds +0.035 over stage 1 (Holm p < 0.001).
+* **Q3:** at equal training text, an Egyptian-trained error model beats a Moroccan-trained one by +0.066
+  on Egyptian speech (Holm p < 0.001). Its most likely edits follow Egyptian pronunciation
+  (ث→س, ذ→ز, ظ→ز, ق dropped).
+
+The decisions made on dev after the freeze (EG-train-only error model, the verification feature and the
+fusion features) are logged with their numbers in `CHANGES.md`. Details: `notebooks/05_test_run.ipynb`.
+
 ## Quick start
 
 ```bash
