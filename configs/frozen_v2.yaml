@@ -28,7 +28,23 @@ queries:
   target: {mgb3u_test: 500, ma_test: 300, dz_test: 200, jo_test: 200, mr_test: 200, ps_test: 200,
            ae_test: 200, ye_test: 200}
   absent_per_index: 100            # C-3: phrases that occur in no clip of that index
-  sha256: {}                       # filled on Tue 8 Dec; the query files stay in the private cache
+  sha256:                          # data/queries/<name>.jsonl, hashed 6 Dec 2026; the files stay in the private cache
+    mgb3u_test: d6f6ec864465cdc5128e2d7f52e97edfd94a2c9abdb52b17b8cf694556d07da5
+    mgb3u_absent_test: 1fb2fb53b10b28965ea615065e845b982b6f4b00e92f5202168c6719512927ea
+    ma_test: 2741fc782230b5eb1885b648f61d204924b76794a7d64fbf2982f8ac7eb27b60
+    dz_test: c931298863a9a6370052e245d2a3c7080f03f07cc8a7fdb5106cfc2e2da72f44
+    jo_test: 5029807e55ac4cf259aa5cb896095c909fcd86d29d966f096559a75e4532eaac
+    mr_test: 8d9caabf6a19d951967967f0b7395399d8420d02885790440f14ca87ec96ec26
+    ps_test: 4f5b3559ee47034dd1129a2d13fce58f07402550f3550a72e3899232c40a2188
+    ae_test: 736a192f7470eacea30cc6fc98356c6625cc83a13acc62a275c58fb284fd6665
+    ye_test: d4d30beeb9c437670eecbf7570d450c190dbe727888f22fcf51ca369adad4402
+    ma_absent_test: b3f2b40cc5639293b952be685ec1fd1b4c047684d3d380dbb1ceef12fb32c927
+    dz_absent_test: 45371aef0ebfe7c0b0597aa8b5291b2af62573565d3dd6b76948760a1fc1350a
+    jo_absent_test: ca96bebdf4a1164a93885f08cd4cfe52f5fd575ccdfdaea73bb3e469236510fd
+    mr_absent_test: d4e0b6880378c5ecdde1a2cb113702db657399f9dca9390373236b2589e8f2da
+    ps_absent_test: e50e1ed58cadd8b7943c4ac9bd0aa68f1b1f44010c8299c125a8d78715f954c5
+    ae_absent_test: d6c2a8ee09874208139935a85b6f9e1ea74ddae2fee14ed1f286079a0683e29b
+    ye_absent_test: d5c13c420ae83f11a8092ab3c0bde688c06d971ec78492d29074348edac4c5ea
 
 trust:                             # workstream A
   candidates: top20                # calibrated on each query's top 20 (the list S2 verifies)

@@ -4,6 +4,7 @@
   python scripts/01_manifest_audit.py --corpus casablanca --dialect Morocco
   python scripts/01_manifest_audit.py --corpus mgb3 --with-audio
   python scripts/01_manifest_audit.py --corpus casablanca --dialect Algeria     # v2: six more dialects
+  python scripts/01_manifest_audit.py --corpus casablanca --dialect Algeria --metadata-only   # no audio download
   python scripts/01_manifest_audit.py --corpus mgb3u      # v2: official MGB-3 programmes not in our copy
 
 mgb3u also writes data/mgb3u_programmes.txt (programme IDs only) and checks for leakage against the
@@ -72,10 +73,12 @@ def main():
     ap.add_argument("--dialect", default="Egypt")
     ap.add_argument("--with-audio", action="store_true", help="decode audio to fill durations (MGB-3)")
     ap.add_argument("--cache-dir", default=None)
+    ap.add_argument("--metadata-only", action="store_true",
+                    help="v2: Casablanca transcripts and durations without downloading the audio")
     a = ap.parse_args()
     level = CFG["normalizer"]["level"]
     if a.corpus == "casablanca":
-        recs = casablanca_manifest(a.dialect, cache_dir=a.cache_dir, level=level)
+        recs = casablanca_manifest(a.dialect, cache_dir=a.cache_dir, level=level, metadata_only=a.metadata_only)
         name = recs[0]["corpus"]
     elif a.corpus == "mgb3u":
         copy_programmes = mgb3_copy_programmes()

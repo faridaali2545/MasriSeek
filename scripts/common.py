@@ -40,8 +40,23 @@ def nbest(name: str) -> dict[str, dict]:
     return {r["clip_id"]: r for r in iter_jsonl(f)} if f.exists() else {}
 
 
+def _frozen_query_hashes() -> dict:
+    f = p("configs", "frozen_v2.yaml")
+    if not f.exists():
+        return {}
+    import yaml
+    return (yaml.safe_load(open(f, encoding="utf-8")).get("queries") or {}).get("sha256") or {}
+
+
 def queries(split: str) -> list[dict]:
-    return read_jsonl(p("data", "queries", f"{split}.jsonl"), kind="query")
+    f = p("data", "queries", f"{split}.jsonl")
+    want = _frozen_query_hashes().get(split)
+    if want:  # v2: query files of the untouched sets are hashed in frozen_v2.yaml; refuse a changed file
+        import hashlib
+        got = hashlib.sha256(f.read_bytes()).hexdigest()
+        if got != want:
+            sys.exit(f"{f} does not match its SHA-256 in configs/frozen_v2.yaml: pull it again from the cache")
+    return read_jsonl(f, kind="query")
 
 
 def qrels(split: str) -> dict[str, set[str]]:

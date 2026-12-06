@@ -74,13 +74,27 @@ def norm_gender(value) -> str:
 
 
 # ------------------------------------------------------------- Casablanca
+def _casablanca_metadata(dialect: str, split: str) -> list[dict]:
+    """The non-audio columns of one Casablanca split, read remotely from its parquet files in order
+    (the same row order as load_dataset, so hf_index points at the same clip)."""
+    import pyarrow.parquet as pq
+    from huggingface_hub import HfFileSystem
+    fs = HfFileSystem()
+    rows = []
+    for f in sorted(fs.glob(f"datasets/{CASABLANCA}/{dialect}/{split}-*.parquet")):
+        pf = pq.ParquetFile(fs.open(f))
+        rows += pf.read(columns=[c for c in pf.schema_arrow.names if c != "audio"]).to_pylist()
+    return rows
+
+
 def casablanca_manifest(dialect: str = "Egypt", splits=("validation", "test"), cache_dir: str | None = None,
-                        level: str = "standard") -> list[dict]:
+                        level: str = "standard", metadata_only: bool = False) -> list[dict]:
     """One manifest record per clip. ``split`` keeps the official name (validation/test).
 
     ``ref_raw`` is the transcript with markup removed; ``ref_orig`` keeps the original.
     ``nonspeech`` clips (tag-only transcripts) stay in the index as distractors but are
     skipped by WER/CER, training pairs and query generation (their reference is empty).
+    ``metadata_only`` (v2) builds the same records without downloading any audio.
     """
     # ISO 3166 country codes, which the split names use ("ma_test", "dz_train" ...). Never the first
     # two letters: "Mauritania"[:2] would be "ma", Morocco's code.
@@ -89,8 +103,9 @@ def casablanca_manifest(dialect: str = "Egypt", splits=("validation", "test"), c
     corpus = "casablanca_" + DIALECT_CODES[dialect]
     out = []
     for sp in splits:
-        ds = load_hf(CASABLANCA, dialect, sp, cache_dir)
-        meta = ds.remove_columns("audio")
+        # v2: metadata_only reads the transcripts without downloading the audio (six new dialects)
+        meta = (_casablanca_metadata(dialect, sp) if metadata_only
+                else load_hf(CASABLANCA, dialect, sp, cache_dir).remove_columns("audio"))
         for i, row in enumerate(meta):
             orig = row["transcription"] or ""
             ref = strip_markup(orig)

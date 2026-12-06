@@ -35,6 +35,42 @@ def highlight(raw: str, norm_span: tuple[int, int]) -> str:
             f'{html.escape(raw[re_:])}</div>')
 
 
+def match_edits(model: EditModel, query: str, hyp: str) -> list[str]:
+    """The learned rewrites on the best substring match (same Viterbi as EditModel.best_span):
+    'ث→س' for a substitution, 'ق→∅' when a query letter is missing from the hypothesis, '∅→ه' for an
+    extra hypothesis letter. Spaces and identical letters are left out."""
+    import numpy as np
+    x, y = model.encode(query), model.encode(hyp)
+    T, V = len(x), len(y)
+    if T == 0 or V == 0:
+        return []
+    S, D, I = model.S, model.D, model.I
+    A = np.full((T + 1, V + 1), -1e30)
+    bp = np.zeros((T + 1, V + 1), dtype=np.int8)
+    A[0, :] = 0.0
+    for t in range(1, T + 1):
+        A[t, 0] = A[t - 1, 0] + D[x[t - 1]]
+        bp[t, 0] = 1
+        for v in range(1, V + 1):
+            c = (A[t - 1, v] + D[x[t - 1]], A[t, v - 1] + I[y[v - 1]], A[t - 1, v - 1] + S[x[t - 1], y[v - 1]])
+            k = int(np.argmax(c))
+            A[t, v], bp[t, v] = c[k], k + 1
+    t, v, ops = T, int(np.argmax(A[T])), []
+    while t > 0:
+        k = bp[t, v]
+        if k == 1:
+            ops.append(f"{query[t - 1]}→∅")
+            t -= 1
+        elif k == 2:
+            ops.append(f"∅→{hyp[v - 1]}")
+            v -= 1
+        else:
+            if query[t - 1] != hyp[v - 1]:
+                ops.append(f"{query[t - 1]}→{hyp[v - 1]}")
+            t, v = t - 1, v - 1
+    return [o for o in reversed(ops) if " " not in o]
+
+
 class Engine:
     def __init__(self, index: list[ClipHyps], model: EditModel, b2_params: dict | None = None,
                  n_show: int = 5, fusion: dict | None = None, verifier=None):
@@ -85,7 +121,10 @@ class Engine:
         t2 = time.perf_counter()
         return {"query_norm": qn, "mode": mode,
                 "b2": self._hits(qn, b2), "masriseek": self._hits(qn, s1, best),
-                "ms_b2": round((t1 - t0) * 1000), "ms_masriseek": round((t2 - t1) * 1000)}
+                "ms_b2": round((t1 - t0) * 1000), "ms_masriseek": round((t2 - t1) * 1000),
+                # v2 (trust layer and why-panel): the top 20 each calibrator sees, and the verification
+                "b2_top": b2[:20], "masriseek_top": s1[:20], "verified": deltas is not None,
+                "deltas": deltas or {}, "best_rank": best}
 
 
 def load_b2_params(path: str) -> dict | None:

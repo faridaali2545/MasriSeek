@@ -169,3 +169,14 @@ def pitch_features(t: np.ndarray, f: np.ndarray, ti: np.ndarray | None = None, d
         out["energy_slope_500"] = _slope(ti[m], db[m])
     out["speech_end_s"] = float(end)
     return out
+
+
+def question_probability(model: dict, row: dict) -> float | None:
+    """P(question) from a stored detector (models/question_<code>.json, one of its parts such as
+    'text_pitch') and a clip's features (cache/prosody); None when the clip has no usable pitch."""
+    if not row or not row.get("pitch_ok"):
+        return None
+    x = np.array([np.nan if row.get(c) is None else row[c] for c in model["cols"]], float)
+    x = np.where(np.isnan(x), np.array(model["median"]), x)
+    z = float(((x - np.array(model["mu"])) / np.array(model["sd"])) @ np.array(model["w"]) + model["b"])
+    return 1.0 / (1.0 + np.exp(-z))
