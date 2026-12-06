@@ -62,8 +62,16 @@ prosody:                           # workstream C
   min_voiced_ratio: 0.30
   pyin: {fmin: 60, fmax: 500, frame_length: 1024, hop_length: 160}
   final_slope_windows_s: [0.2, 0.3, 0.5]
-  features: null                   # final feature set, chosen by grouped CV on the 641 snippet-clean EG clips
-  threshold: null
+  # chosen by 5-fold CV grouped by snippet on eg_qdev (the 641 snippet-clean EG validation clips; 588
+  # labelled with usable pitch) by 21_question.py; models in models/question_eg.json
+  unit: st                         # semitones from the clip median (text+pitch OOF AUC: Hz 0.727, st 0.728, z 0.725)
+  features:
+    text: [txt_ends_q, txt_any_q, txt_qword, txt_qword_last]       # from Whisper's 1-best
+    pitch: [st_slope_200, st_slope_300, st_slope_500, st_final_minus_median, st_range_90_10,
+            st_topline_slope, st_baseline_slope, energy_slope_500, voiced_ratio, hyp_rate]
+    rise_fall: [st_peak_pos_500, st_slope_after_peak]               # Moroccan detector only (Q-4)
+  threshold: {eg: 0.242}           # max out-of-fold F1 of text+pitch; ma after job B decodes ma_dev
+  h_feature: st_slope_500          # H1/H2 statistic: the window with the largest dev Q-unmarked vs S delta
 
 s3:                                # workstream E (optional)
   register_if_gain: 0.01           # MRR@10 over S2 in 5-fold CV on eg_dev

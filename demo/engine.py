@@ -20,6 +20,8 @@ class Hit:
     clip_id: str
     score: float
     html: str
+    hyp: str = ""                         # the normalized hypothesis the match is in (v2: for the aligner)
+    span: tuple[int, int] = (0, 0)        # matched characters of hyp
 
 
 def highlight(raw: str, norm_span: tuple[int, int]) -> str:
@@ -53,7 +55,7 @@ class Engine:
             b = (best_rank or {}).get(cid, 0)
             _, s, e = self.model.best_span(query_norm, c.hyps[b]) if c.hyps else (0, 0, 0)
             raw = c.raws[b] if c.raws else c.hyps[b]
-            out.append(Hit(r, cid, float(score), highlight(raw, (s, e))))
+            out.append(Hit(r, cid, float(score), highlight(raw, (s, e)), c.hyps[b] if c.hyps else "", (s, e)))
         return out
 
     def search(self, query: str) -> dict:

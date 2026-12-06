@@ -6,6 +6,9 @@ Run locally (licence: never publish Casablanca audio):
   python demo/app.py --split eg_test --model edit_eg --cached-verify
       # CPU, full S2 for the split's own queries: Whisper verification scores computed on GPU by
       # 09_verify.py (cache/verify/<split>.jsonl); any other query falls back to stage 1
+  python demo/app.py --split eg_test --model edit_eg --cached-verify --align
+      # v2 (L5): each result plays from the second where the match is said (CTC aligner,
+      # masriseek/timealign.py; frame posteriors cached by 24_align_spans.py emissions)
 """
 import argparse
 import sys
@@ -27,7 +30,32 @@ EXAMPLES = ["مصاريف الجامعة", "الامتحانات", "عايز ا�
 N = 5
 
 
-def build(split: str, model_name: str, verify: bool, cached: bool = False):
+PRE_ROLL_S = 0.3   # start playback a little before the aligned start
+
+
+class Playback:
+    """Audio from the aligned start of the match: cached frame posteriors when there, else computed once."""
+
+    def __init__(self, split: str):
+        import numpy as np
+
+        from masriseek.timealign import Aligner
+        self.np, self.aligner = np, Aligner()
+        f = p("cache", "align", f"emissions_{split}.npz")
+        self.cache = dict(np.load(f)) if f.exists() else {}
+
+    def clip(self, cid: str, audio, hyp: str, span: tuple[int, int]):
+        if not hyp or span[1] <= span[0]:
+            return audio, None
+        lp = self.cache.get(cid)
+        if lp is None:
+            lp = self.cache[cid] = self.aligner.log_probs(audio)
+        start, _ = self.aligner.align(audio, hyp, lp=lp.astype(self.np.float32)).span(*span)
+        k = int(max(start - PRE_ROLL_S, 0.0) * 16_000)
+        return audio[k:], start
+
+
+def build(split: str, model_name: str, verify: bool, cached: bool = False, align: bool = False):
     idx = split_index(split, 5)
     model = EditModel.load(str(p("models", f"{model_name}.npz")))
     m = manifest(corpus_of(split))
@@ -67,6 +95,7 @@ def build(split: str, model_name: str, verify: bool, cached: bool = False):
         def verifier(qn, q_raw, top):
             return stored.get(qn)
     eng = Engine(idx, model, load_b2_params(str(p("configs", "tuned_baselines.json"))), N, fusion, verifier)
+    play = Playback(split) if align else None
 
     def run(query):
         res = eng.search(query or "")
@@ -76,8 +105,12 @@ def build(split: str, model_name: str, verify: bool, cached: bool = False):
             for k in range(N):
                 if k < len(hits):
                     h = hits[k]
-                    vals.append(f"<b>#{h.rank}</b> <code>{h.clip_id}</code> score {h.score:.3f}{h.html}")
-                    vals.append((16_000, src.get(m[h.clip_id])))
+                    audio, start = src.get(m[h.clip_id]), None
+                    if play is not None:
+                        audio, start = play.clip(h.clip_id, audio, h.hyp, h.span)
+                    at = f" | plays from {start:.1f} s" if start is not None else ""
+                    vals.append(f"<b>#{h.rank}</b> <code>{h.clip_id}</code> score {h.score:.3f}{at}{h.html}")
+                    vals.append((16_000, audio))
                 else:
                     vals.append("")
                     vals.append(None)
@@ -111,6 +144,7 @@ if __name__ == "__main__":
     ap.add_argument("--verify", action="store_true")
     ap.add_argument("--cached-verify", dest="cached", action="store_true",
                     help="use the GPU verification scores already in cache/verify for the split's queries")
+    ap.add_argument("--align", action="store_true", help="play each result from the aligned start of the match")
     ap.add_argument("--share", action="store_true", help="public link: do NOT use with Casablanca audio")
     a = ap.parse_args()
-    build(a.split, a.model, a.verify, a.cached).launch(share=a.share)
+    build(a.split, a.model, a.verify, a.cached, a.align).launch(share=a.share)
