@@ -45,6 +45,9 @@ def decode_audio_cell(cell: dict, target_sr: int = SR) -> np.ndarray:
 
 def load_hf(name: str, config: str | None, split: str, cache_dir: str | None = None):
     from datasets import Audio, load_dataset
+    if name == MGB3_OFFICIAL:  # v2: its splits have different columns (4 references on dev/test), so load one file
+        ds = load_dataset(name, data_files={split: f"data/{split}.parquet"}, split=split, cache_dir=cache_dir)
+        return ds.cast_column("audio", Audio(decode=False))
     ds = load_dataset(name, config, split=split, cache_dir=cache_dir)
     return ds.cast_column("audio", Audio(decode=False))
 
