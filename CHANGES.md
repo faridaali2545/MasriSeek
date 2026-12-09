@@ -8,11 +8,11 @@ After Week 5 a change needs the whole team's agreement. The test split is never 
 | 2026-12-04 | Ahmed Moatasem (team agreed) | The main error model `edit_eg` trains on EG-train only. The planned recipe (EG-train + snr10/phone copies + MGB-3 train) becomes the ablation `edit_eg_full`, next to `edit_eg_pert` and `edit_eg_mgb3`. | On EG-dev each addition lowered stage-1 MRR@10: EG-train only 0.857, + perturbations 0.842, + MGB-3 0.840, both 0.835 (S1 with the planned model vs EG-train only: -0.022, p = 0.0007). MGB-3 writes English in Latin script and teaches Latin-letter edits; the noisy copies teach errors clean Casablanca speech does not make. Decided on dev only (notebook 03, section 8). | No test result existed. Dev runs of S1 and its ablations were regenerated; S2 had not been trained yet. |
 | 2026-12-04 | Ahmed Moatasem (team agreed) | Verification feature `delta_tok` → `delta_q` (`verify.feature`), and the fusion drops `best_hyp_rank` (features: s1, delta). | The config left the delta variant to be chosen on EG-dev. On the EG-dev verification cache: within-query AUC delta_tok 0.924, delta_q 0.970 (s1 0.966); best_hyp_rank AUC 0.506 (no signal). Out-of-fold S2 on EG-dev: delta_tok + 3 features 0.855, delta_q + 3 features 0.872, delta_q + s1 only 0.877 (S1 0.857). Picked as the best of 6 set-ups on dev, so the dev number is slightly optimistic. | No test result existed. 09_verify already stores all three variants; only the dev fusion and S2 runs were redone. |
 
-# spec-v2 (draft until the `spec-v2` tag, planned Thu 10 Dec 2026)
+# spec-v2 (frozen at the `spec-v2` tag, Wed 9 Dec 2026)
 
 v2 adds a trust layer, the open course promises, question detection from pitch, and a replication on
 data nobody has scored. Every v1 file, model, tag and result stays as it is. The plan, with the full
-claims table, is the v2 Upgrade Plan doc; the claims table is copied here word for word at the tag.
+claims table, is the v2 Upgrade Plan doc; the claims table is copied below word for word.
 
 What has been seen and what has not (5 Dec 2026):
 
@@ -40,3 +40,34 @@ What has been seen and what has not (5 Dec 2026):
 | 2026-12-08 | Claude (for the team) | `load_hf` reads official MGB-3 (ArabicSpeech/MGB-3) one split file at a time (`data_files`); other datasets load as before. | Its train file has one transcript column and dev/test have four, so loading a split by name failed with a schema CastError before any audio was read (gpu_jobs.ipynb job A). Checked: row order matches the manifest's `hf_index` on dev (1,927 rows) and test (2,467 rows). | Nothing: mgb3u audio had not been decoded. |
 | 2026-12-08 | Claude (for the team) | Moroccan question detector fitted on ma_qdev after job B (ma_dev decoded on a local GPU, same frozen Whisper settings): unit z, threshold 0.286, H feature st_slope_500; `prosody.unit` becomes per dialect ({eg: st, ma: z}). | 21_question.py picks the unit with the best out-of-fold text+pitch AUC per dialect, as it did for Egypt; on ma_qdev z gives 0.749 against 0.737 for semitones (Egypt: 0.728 st, 0.725 z). Development data only. | Nothing; Q-4 not yet run. |
 | 2026-12-09 | Claude (for the team) | S3 not registered (`s3.registered: false`): out of fold on eg_dev, C1 +0.0026, C2 +0.0004 and C3 +0.0094 MRR@10 over C0 (S2, 0.8768), all under the 0.01 rule. eg_dev's top 50 were verified on Colab (job E, same script and settings). | The rule was fixed before any S3 number; S-2 drops out and Holm runs over four retrieval claims (S-1, S-3, S-4, S-5). Development data only. | Nothing; S-2 was never run. |
+
+## Registered claims (spec-v2, 9 Dec 2026)
+
+Copied word for word from section 10 of the v2 Upgrade Plan. S-2 is not registered (row of 9 Dec above),
+so the retrieval family has m = 4.
+
+| ID | Claim | Data | Metric | Test | Family |
+| --- | --- | --- | --- | --- | --- |
+| P1 | S2 beats B2-5b | MGB-3u, about 500 queries | MRR@10 | Paired randomization, 10k, two-sided, α = 0.05; bootstrap 95% CI | Primary |
+| S-1 | Verification still adds (S2 over S1) | MGB-3u | MRR@10 | Paired randomization | Retrieval |
+| S-2 | S3 beats S2, if registered | MGB-3u | MRR@10 | Paired randomization | Retrieval |
+| S-3 | A Moroccan error model beats the Egyptian one on Moroccan | ma_test, 300 queries | S1 MRR@10 | Paired randomization | Retrieval |
+| S-4 | An in-dialect error model beats the Egyptian one | Six dialect tests, 200 queries each | S1 MRR@10 | Sign-flip permutation on the mean of six differences | Retrieval |
+| S-5 | S2 decides better than B2-5b | MGB-3u | ATWV, β = 40 | Paired randomization on per-query TWV | Retrieval |
+| Q-1 | Pitch adds to text in question detection | EG-test | AUC difference | Snippet-clustered paired bootstrap, one-sided | Prosody |
+| Q-2 | H1: unmarked questions end with a rise | EG-test | Final slope, semitones per second | Mann–Whitney U, one-sided; Cliff's δ | Prosody |
+| Q-3 | H2: wh-questions end lower than unmarked ones | EG-test | Final slope | Mann–Whitney U, one-sided | Prosody |
+| Q-4 | H4: rise-fall features help on Moroccan | ma_test | AUC difference | Clustered paired bootstrap, one-sided | Prosody |
+| C-1 | ✓ precision of at least 0.90 | MGB-3u | Badge precision | One-sided 95% Clopper–Pearson bound | Criterion |
+| C-2 | Calibration holds off-domain | MGB-3u, ma_test | Cllr, minCllr, Cllr_cal | Query-clustered bootstrap | Descriptive |
+| C-3 | “Not in the archive” works | MGB-3u plus 100 absent queries | False-answer and miss rates, AURC | Clopper–Pearson, bootstrap | Descriptive |
+| C-4 | The ✓ holds by ear | 150 MGB-3u results | Precision, Cohen's κ | Clopper–Pearson | Descriptive |
+| D-1 | Scale curve | 1.9k to 16.7k clips | MRR@10, Recall@50, hit@20, latency p50 and p95 | 3 seeds, bootstrap | Descriptive |
+| D-2 | Label uncertainty | MGB-3u | MRR@10 at 1, 2 and 3 of 4 references | Paired bootstrap | Descriptive |
+| D-3 | Who it fails for | MGB-3u, ma_test | ΔMRR per stratum; CER by gender | Clustered bootstrap; Poisson GEE | Descriptive |
+
+Holm families: P1 alone at α = 0.05, as in v1; retrieval S-1 to S-5 (m = 5, or 4 without S3); prosody Q-1 to Q-4 (m = 4). Post-hoc or exploratory, labelled as such: X-1 trust metrics on eg_test and mgb3_test, X-2 S3 on eg_test, X-3 playback offset on the dev spans, X-4 the question filter on eg_dev.
+
+P1 succeeds if S2 − B2-5b is positive with p < 0.05. The +0.05 target from v1 is shown against the interval, not registered again.
+
+Three rules hold from the tag on. Decoding and query generation may run before it, but anything that scores, compares or plots against labels on an untouched set waits for it. A crash or out-of-memory error is rerun from the same commit and logged; a design change after the tag makes that claim post-hoc. Every number on eg_test or mgb3_test carries the label “post-hoc”.

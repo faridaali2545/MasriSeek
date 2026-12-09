@@ -1,9 +1,9 @@
-# MasriSeek v2 configuration (spec-v2). DRAFT until the commit tagged `spec-v2` (planned Thu 10 Dec 2026).
+# MasriSeek v2 configuration (spec-v2). Frozen at the commit tagged `spec-v2` (Wed 9 Dec 2026).
 # configs/frozen.yaml (spec-v1) stays as it is: v2 scripts read both files. Values marked null are chosen on
 # development data (eg_dev, plus mgb3_test as a second development set) and filled in before the tag.
 # After the tag every change goes in CHANGES.md and makes the claims it touches post-hoc.
 
-status: draft
+status: frozen
 
 data:
   untouched:                       # never scored before the spec-v2 run; guarded as *_test splits
