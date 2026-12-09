@@ -93,7 +93,8 @@ prosody:                           # workstream C
 
 s3:                                # workstream E (optional)
   register_if_gain: 0.01           # MRR@10 over S2 in 5-fold CV on eg_dev
-  registered: null
+  registered: false               # best C3 (top 50 + BM25) +0.0094 < 0.01 (C1 +0.0026, C2 +0.0004): S-2 is dropped,
+                                   # the retrieval family has four claims; C0-C3 stay exploratory
   top_k: 50
 
 scale:                             # workstream D
