@@ -3,39 +3,174 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>MasriSeek</title>
-<link rel="icon" href="data:,">
-<script>document.documentElement.dataset.theme = localStorage.getItem("theme") || "light";</script>
+<title>MasriSeek: search Egyptian speech the way you'd write it</title>
+<meta name="description" content="MasriSeek finds where a phrase was spoken in Egyptian Arabic recordings, even when Whisper misheard it, and stamps the answer only when it is sure.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='14' fill='none' stroke='%23483A9A' stroke-width='2.4'/%3E%3Ccircle cx='16' cy='16' r='9.5' fill='none' stroke='%23483A9A' stroke-width='1.2'/%3E%3C/svg%3E">
+<script>{const t=localStorage.getItem("theme");document.documentElement.dataset.theme=(t==="carbon"||t==="stage")?"carbon":"paper";}</script>
+<link rel="preload" href="vendor/fonts/alexandria-latin-600.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="css/tokens.css">
 <link rel="stylesheet" href="css/site.css">
+<link rel="stylesheet" href="css/story.css">
+<script type="speculationrules">{"prefetch":[{"source":"list","urls":["results.html"]}]}</script>
 </head>
-<body>
-<main class="home">
-  <h1 class="hero-ar" lang="ar">دوّر على الكلام، حتى لو Whisper سمعه غلط</h1>
-  <p class="hero-en">MasriSeek searches Egyptian Arabic recordings by a typed phrase. It learns how Whisper mishears Egyptian Arabic,
-    checks each candidate against the audio, and says how sure it is.</p>
+<body class="story-page">
+<a class="skip" href="#how">Skip to how it works</a>
+<header class="masthead"><div class="wrap bar">
+  <a class="brand" href="index.html"><svg viewBox="0 0 30 30" aria-hidden="true"><circle cx="15" cy="15" r="13.4" fill="none" stroke="currentColor" stroke-width="1.6"/><circle cx="15" cy="15" r="9.6" fill="none" stroke="currentColor" stroke-width="0.8"/><circle cx="15" cy="15" r="2.4" fill="var(--stamp)"/></svg><span>MasriSeek</span></a>
+  <nav aria-label="Site"><ul class="nav">
+    <li><a href="index.html">Story</a></li>
+    <li data-local><a href="search.html">Search</a></li>
+    <li><a href="results.html">Evidence</a></li>
+    <li><a href="about.html">About</a></li>
+  </ul></nav>
+  <div class="bar-end"><button class="tool palette-btn" type="button" title="Jump to a page, an example or an action"></button><button class="tool theme-btn" type="button" title="Switch theme (T)"></button></div>
+</div></header>
 
-  <form class="searchbox" id="home-form" role="search" action="search.html">
-    <span class="eq" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>
-    <input type="search" name="q" lang="ar" dir="rtl" placeholder="مثلاً: مصاريف الجامعة" aria-label="Phrase to search for" autocomplete="off">
-    <button class="button" type="submit" id="home-go">Search</button>
-  </form>
-
-  <section class="mishear" id="mishear" hidden>
-    <div class="mh-lines">
-      <p class="mh-label">You type</p>
-      <p class="mh-typed" id="mh-typed" lang="ar" dir="rtl"></p>
-      <p class="mh-label">Whisper wrote</p>
-      <div class="mh-heard" id="mh-heard" lang="ar"></div>
-    </div>
-    <div class="mh-side">
-      <div class="morphs" id="mh-swaps"></div>
-      <div class="mh-outcome" id="mh-outcome"></div>
-      <a class="button ghost" href="how.html">See it step by step</a>
+<main>
+  <section class="hero">
+    <div class="wrap hero-in">
+      <div class="hero-text">
+        <h1 class="display page-title">Search Egyptian speech the way you'd write it.</h1>
+        <p class="claim">MasriSeek finds where a phrase was spoken, even when Whisper misheard it, and stamps the answer only when it's sure.</p>
+        <p class="actions">
+          <a class="btn" href="search.html" data-local data-press>Try it</a>
+          <a class="btn secondary" href="#how" data-press>See how it works</a>
+          <a class="btn secondary" href="results.html" data-public data-press>See the evidence</a>
+        </p>
+        <p class="copy-strip"><span class="cs-pair"><span class="cs-k">You type</span> <bdi lang="ar" class="cs-said">الثلاجة فاضية</bdi></span>
+          <span class="cs-pair"><span class="cs-k">Whisper may write</span> <bdi lang="ar" class="cs-heard">التلاجه فاضيه</bdi></span></p>
+      </div>
+      <figure class="grand" aria-label="The letter ث losing its top dot and becoming ت: the kind of mistake Whisper makes in Egyptian Arabic">
+        <div class="grand-band" id="band"></div>
+        <svg class="letter" id="letter" viewBox="0 0 961 880" aria-hidden="true"></svg>
+        <figcaption class="grand-cap"><bdi lang="ar">ث</bdi> heard as <bdi lang="ar">ت</bdi></figcaption>
+      </figure>
     </div>
   </section>
 
-  <section class="proof" id="proof"></section>
+  <article class="chapters">
+    <section class="chapter" id="how" aria-labelledby="c1">
+      <div class="wrap ch-in">
+        <div class="ch-text">
+          <h2 id="c1">Whisper keeps a copy, not the original.</h2>
+          <p>Search Egyptian recordings today and you search a transcript: Whisper's written copy of what was said.
+            Whisper learned mostly standard Arabic, so its copy of Egyptian speech comes out smudged. A letter here, a dot there.</p>
+          <p class="ch-note" id="c1-note"></p>
+        </div>
+        <figure class="stage copy-stage">
+          <div class="copy-sheet original"><span class="cs-k">You typed</span><div class="copy-line" lang="ar" dir="rtl" id="c1-said"></div></div>
+          <div class="copy-sheet carbon"><span class="cs-k">Whisper's copy</span><div class="copy-line" lang="ar" dir="rtl" id="c1-heard"></div></div>
+          <div class="clip" id="c1-clip">
+            <button class="play-btn" id="c1-play" type="button" aria-label="Play the clip" data-local></button>
+            <canvas id="c1-wave" aria-hidden="true"></canvas>
+          </div>
+          <figcaption class="meta" id="c1-cap"></figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <section class="chapter" id="copies" aria-labelledby="c2">
+      <div class="wrap ch-in">
+        <div class="ch-text">
+          <h2 id="c2">Keyword search reads one copy. MasriSeek reads all five.</h2>
+          <p>Whisper doesn't write one transcript; it weighs several. MasriSeek keeps the five best, in the order Whisper ranked them.
+            Keyword search needs your exact letters in copy 1.</p>
+          <p class="ch-note" id="c2-note"></p>
+        </div>
+        <figure class="stage">
+          <ol class="fan" id="fan"></ol>
+        </figure>
+      </div>
+    </section>
+
+    <section class="chapter" id="dots" aria-labelledby="c3">
+      <div class="wrap ch-in">
+        <div class="ch-text">
+          <h2 id="c3">Egyptian mouths move dots.</h2>
+          <p><bdi lang="ar">ث</bdi> is said <bdi lang="ar">ت</bdi>, <bdi lang="ar">ة</bdi> is written <bdi lang="ar">ه</bdi>, <bdi lang="ar">ق</bdi> becomes a glottal stop. MasriSeek learned how often each letter turns into another
+            by comparing Whisper's copies with what was really said, so it can match your spelling against Whisper's.</p>
+          <p class="ch-note" id="c3-note"></p>
+        </div>
+        <figure class="stage">
+          <div class="matched" id="c3-matched"></div>
+          <div class="morphs big" id="c3-morphs"></div>
+        </figure>
+      </div>
+    </section>
+
+    <section class="chapter" id="check" aria-labelledby="c4">
+      <div class="wrap ch-in">
+        <div class="ch-text">
+          <h2 id="c4">It asks Whisper to listen again.</h2>
+          <p>A good spelling match is only a lead. MasriSeek plays the clip back to Whisper with your words and asks how likely they are,
+            then turns everything it knows into one calibrated score.</p>
+          <p class="ch-note" id="c4-note"></p>
+        </div>
+        <figure class="stage">
+          <div class="score" id="c4-score"></div>
+        </figure>
+      </div>
+    </section>
+
+    <section class="chapter" id="verdicts" aria-labelledby="c5">
+      <div class="wrap ch-in">
+        <div class="ch-text">
+          <h2 id="c5">Sure, unsure, or not there.</h2>
+          <p>A score is only useful if you know what to do with it, so every answer carries one of three marks.</p>
+        </div>
+        <figure class="stage">
+          <ul class="verdicts" id="c5-verdicts"></ul>
+        </figure>
+      </div>
+    </section>
+
+    <section class="chapter" id="sealed" aria-labelledby="c6">
+      <div class="wrap ch-in">
+        <div class="ch-text">
+          <h2 id="c6">Tested once, on recordings it never saw.</h2>
+          <p>Every setting was chosen on development clips. The rules of the test were then frozen in git, and the held-out
+            recordings were run once, from the frozen code. No second tries.</p>
+          <p><a href="results.html">Open the evidence</a></p>
+        </div>
+        <figure class="stage">
+          <div class="envelope" id="c6-envelope"></div>
+        </figure>
+      </div>
+    </section>
+
+    <section class="chapter" id="questions" aria-labelledby="c7">
+      <div class="wrap ch-in">
+        <div class="ch-text">
+          <h2 id="c7">Some questions you can only hear.</h2>
+          <p>In Egyptian Arabic, «<bdi lang="ar">انت جاي</bdi>» is a statement or a question depending on the voice alone.
+            MasriSeek reads the pitch at the end of each clip, so you can search for things that were asked.</p>
+          <p class="ch-note" id="c7-note"></p>
+        </div>
+        <figure class="stage">
+          <div class="contour" id="c7-contour"></div>
+          <div class="catch" id="c7-catch"></div>
+        </figure>
+      </div>
+    </section>
+  </article>
+
+  <section class="exits">
+    <div class="wrap">
+      <h2>See for yourself.</h2>
+      <ul class="exit-list">
+        <li data-local><a href="search.html"><b>Try it</b><span>Search the Egyptian development clips, side by side with keyword search.</span></a></li>
+        <li><a href="results.html"><b>Evidence</b><span>The registered claims and what the held-out test found.</span></a></li>
+        <li><a href="about.html"><b>About</b><span>Who made it, with what data, and how to run it again.</span></a></li>
+      </ul>
+    </div>
+  </section>
 </main>
-<script type="module" src="js/home.js"></script>
+
+<footer class="footer"><div class="wrap">
+  <span>MasriSeek, a speech recognition course project, 2026.</span>
+  <nav aria-label="Footer"><a href="results.html">Evidence</a><a href="about.html">About</a></nav>
+</div></footer>
+
+<script type="module" src="js/story.js"></script>
 </body>
 </html>

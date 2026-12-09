@@ -4,76 +4,100 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Evidence | MasriSeek</title>
-<link rel="icon" href="data:,">
-<script>document.documentElement.dataset.theme = localStorage.getItem("theme") || "light";</script>
+<meta name="description" content="What MasriSeek's held-out test found: the registered claims, the Egyptian test results, calibration, and the dialect results.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='14' fill='none' stroke='%23483A9A' stroke-width='2.4'/%3E%3Ccircle cx='16' cy='16' r='9.5' fill='none' stroke='%23483A9A' stroke-width='1.2'/%3E%3C/svg%3E">
+<script>{const t=localStorage.getItem("theme");document.documentElement.dataset.theme=(t==="carbon"||t==="stage")?"carbon":"paper";}</script>
+<link rel="stylesheet" href="css/tokens.css">
 <link rel="stylesheet" href="css/site.css">
+<link rel="stylesheet" href="css/evidence.css">
 </head>
-<body>
-<main class="evidence">
-  <h1 class="how-title">Does it work on recordings it never saw?</h1>
-  <p class="how-lead">The scores come from test sets that were locked away before the system was tuned.</p>
+<body class="evidence-page">
+<a class="skip" href="#claims-title">Skip to the claims</a>
+<header class="masthead"><div class="wrap bar">
+  <a class="brand" href="index.html"><svg viewBox="0 0 30 30" aria-hidden="true"><circle cx="15" cy="15" r="13.4" fill="none" stroke="currentColor" stroke-width="1.6"/><circle cx="15" cy="15" r="9.6" fill="none" stroke="currentColor" stroke-width="0.8"/><circle cx="15" cy="15" r="2.4" fill="var(--stamp)"/></svg><span>MasriSeek</span></a>
+  <nav aria-label="Site"><ul class="nav">
+    <li><a href="index.html">Story</a></li>
+    <li data-local><a href="search.html">Search</a></li>
+    <li><a href="results.html">Evidence</a></li>
+    <li><a href="about.html">About</a></li>
+  </ul></nav>
+  <div class="bar-end"><button class="tool palette-btn" type="button" title="Jump to a page, an example or an action"></button><button class="tool theme-btn" type="button" title="Switch theme (T)"></button></div>
+</div></header>
 
-  <section class="ev-block">
-    <h2 class="ev-h">Egyptian Arabic, held-out test sets</h2>
-    <p class="ev-sub">Mean reciprocal rank at 10: 1.0 means the first result is always correct. Frozen v1 run.</p>
-    <div class="bars" id="bars"></div>
-    <p class="ev-note" id="primary"></p>
-  </section>
+<main class="wrap ev">
+  <header class="ev-head">
+    <h1 class="page-title">Does it hold up on audio it never saw?</h1>
+    <p class="lead">Every setting was chosen on development clips. The test rules were then frozen in git, and the held-out recordings
+      were scored once, from the frozen code. Figures from held-out sets carry the red seal; everything else is development.</p>
+    <div class="envelope-strip" id="envelope"></div>
+  </header>
 
-  <section class="ev-block">
-    <h2 class="ev-h">The registered claims <span class="tag test">Untouched test sets</span></h2>
-    <p class="ev-sub">Written down and frozen on 10 December, before any of these test sets was scored. Holm correction within each family.</p>
+  <section class="ev-sec" aria-labelledby="claims-title">
+    <h2 id="claims-title">The registered claims</h2>
+    <p class="sub">Written down before any test set was scored, each with its test and its bar. Holm correction within each family.</p>
     <div id="claims"></div>
   </section>
 
-  <div class="dev-switch" role="tablist" aria-label="Development set">
-    <span>Development numbers from</span>
-    <button type="button" role="tab" data-split="eg_dev" aria-selected="true">Casablanca Egypt dev</button>
-    <button type="button" role="tab" data-split="mgb3_test" aria-selected="false">MGB-3 (v1 test, now development)</button>
-  </div>
-
-  <section class="ev-block">
-    <h2 class="ev-h">Can you trust the percentage? <span class="tag">Development</span></h2>
-    <p class="ev-sub">The probability model was fitted on these sets, so the numbers are in-sample. The test versions come with the final run.</p>
-    <div class="stat-row" id="trust-stats"></div>
-    <div class="chart-row"><div id="risk"></div><div id="cllr"></div></div>
+  <section class="ev-sec" aria-labelledby="held-title">
+    <h2 id="held-title">Egyptian held-out results: MasriSeek ranks the right clip higher on both test sets</h2>
+    <p class="sub">Mean reciprocal rank at 10 (MRR@10): 1 means the first result is always right. Frozen v1 run.</p>
+    <div id="dumbbell"></div>
+    <p class="note" id="primary"></p>
   </section>
 
-  <section class="ev-block">
-    <h2 class="ev-h">Finding every mention <span class="tag">Development</span></h2>
-    <p class="ev-sub">Term-weighted value, the keyword-spotting score: 1 finds every mention with no false alarms. A higher β punishes false alarms more.</p>
+  <div class="dev-bar">
+    <span class="dev-label">Development numbers from</span>
+    <div class="segmented" role="radiogroup" aria-label="Development set">
+      <button type="button" role="radio" data-split="eg_dev" aria-checked="true">Casablanca Egypt dev</button>
+      <button type="button" role="radio" data-split="mgb3_test" aria-checked="false">MGB-3 (v1 test, now development)</button>
+    </div>
+  </div>
+
+  <section class="ev-sec" aria-labelledby="trust-title">
+    <h2 id="trust-title">Can you trust the stamp? On development clips, yes</h2>
+    <p class="sub">The probability model was fitted on these sets, so these numbers are in-sample. The held-out versions come with the sealed run.</p>
+    <div class="stats" id="trust-stats"></div>
+    <div class="pair"><div id="risk"></div><div id="cllr"></div></div>
+  </section>
+
+  <section class="ev-sec" aria-labelledby="atwv-title">
+    <h2 id="atwv-title">Finding every mention</h2>
+    <p class="sub">Term-weighted value, the keyword-spotting score: 1 finds every mention with no false alarms. A higher β punishes false alarms more.</p>
     <div id="atwv"></div>
   </section>
 
-  <section class="ev-block">
-    <h2 class="ev-h">Where it helps and where it does not <span class="tag">Development</span></h2>
-    <p class="ev-sub">MasriSeek minus keyword search, MRR@10, with 95% intervals over recordings. Right of the line: MasriSeek is better.</p>
+  <section class="ev-sec" aria-labelledby="forest-title">
+    <h2 id="forest-title">Where it helps and where it doesn't</h2>
+    <p class="sub">MasriSeek minus keyword search, MRR@10, with 95% intervals over recordings. Right of the line, MasriSeek is better.</p>
     <div id="forest"></div>
   </section>
 
-  <section class="ev-block two">
+  <section class="ev-sec pair-sec">
     <div>
-      <h2 class="ev-h">Bigger archives <span class="tag">Development</span></h2>
-      <p class="ev-sub">The MGB-3 phrases searched in archives padded with unrelated recordings, three random draws each.</p>
+      <h2>Bigger archives</h2>
+      <p class="sub">The MGB-3 phrases searched in archives padded with unrelated recordings, three random draws each.</p>
       <div id="scale"></div>
     </div>
     <div>
-      <h2 class="ev-h">A third stage we tested and dropped <span class="tag">Development</span></h2>
-      <p class="ev-sub">We set the bar in advance: a re-ranking stage had to add at least 0.01 MRR@10 on Egypt dev to be registered.</p>
+      <h2>The stage we tested and dropped</h2>
+      <p class="sub">The bar was set in advance: a re-ranking stage had to add at least 0.01 MRR@10 on Egypt dev to be registered.</p>
       <div id="s3"></div>
     </div>
   </section>
 
-  <section class="ev-block">
-    <h2 class="ev-h">Eight Arabic dialects</h2>
-    <p class="ev-sub">One error model per dialect, trained the same way as the Egyptian one. Pick a country.</p>
-    <div class="map-wrap">
-      <div class="tilemap" id="tilemap" role="list"></div>
-      <aside class="map-card" id="map-card" aria-live="polite"></aside>
-    </div>
+  <section class="ev-sec" aria-labelledby="dia-title">
+    <h2 id="dia-title">Eight Arabic dialects</h2>
+    <p class="sub">One error model per dialect, trained the same way as the Egyptian one, and every model scored on every dialect.</p>
     <div id="matrix"></div>
+    <div id="dialects"></div>
   </section>
 </main>
+
+<footer class="footer"><div class="wrap">
+  <span>MasriSeek, a speech recognition course project, 2026.</span>
+  <nav aria-label="Footer"><a href="index.html">Story</a><a href="about.html">About</a></nav>
+</div></footer>
+
 <script type="module" src="js/results.js"></script>
 </body>
 </html>

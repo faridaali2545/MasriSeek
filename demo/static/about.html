@@ -4,57 +4,92 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>About | MasriSeek</title>
-<link rel="icon" href="data:,">
-<script>document.documentElement.dataset.theme = localStorage.getItem("theme") || "light";</script>
+<meta name="description" content="Who made MasriSeek, with what data, how to run it again, and its limits.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='14' fill='none' stroke='%23483A9A' stroke-width='2.4'/%3E%3Ccircle cx='16' cy='16' r='9.5' fill='none' stroke='%23483A9A' stroke-width='1.2'/%3E%3C/svg%3E">
+<script>{const t=localStorage.getItem("theme");document.documentElement.dataset.theme=(t==="carbon"||t==="stage")?"carbon":"paper";}</script>
+<link rel="stylesheet" href="css/tokens.css">
 <link rel="stylesheet" href="css/site.css">
+<link rel="stylesheet" href="css/evidence.css">
 </head>
-<body>
-<main class="about">
-  <h1 class="how-title">About this project</h1>
-  <p class="how-lead">MasriSeek is the course project of four students in DSAI 456, Speech Recognition, Fall 2026.</p>
+<body class="about-page">
+<a class="skip" href="#team">Skip to the file</a>
+<header class="masthead"><div class="wrap bar">
+  <a class="brand" href="index.html"><svg viewBox="0 0 30 30" aria-hidden="true"><circle cx="15" cy="15" r="13.4" fill="none" stroke="currentColor" stroke-width="1.6"/><circle cx="15" cy="15" r="9.6" fill="none" stroke="currentColor" stroke-width="0.8"/><circle cx="15" cy="15" r="2.4" fill="var(--stamp)"/></svg><span>MasriSeek</span></a>
+  <nav aria-label="Site"><ul class="nav">
+    <li><a href="index.html">Story</a></li>
+    <li data-local><a href="search.html">Search</a></li>
+    <li><a href="results.html">Evidence</a></li>
+    <li><a href="about.html">About</a></li>
+  </ul></nav>
+  <div class="bar-end"><button class="tool palette-btn" type="button" title="Jump to a page, an example or an action"></button><button class="tool theme-btn" type="button" title="Switch theme (T)"></button></div>
+</div></header>
 
-  <div class="about-grid">
-    <section class="about-block">
-      <h2 class="ev-h">Team</h2>
-      <ul class="team">
-        <li><b>Ahmed Moatasem</b></li><li><b>Omar Zayed</b></li><li><b>Farida Ali</b></li><li><b>Malak Khaled</b></li>
-      </ul>
-    </section>
+<main class="wrap ev doc">
+  <header class="ev-head">
+    <h1 class="page-title">Who made it, and with what data?</h1>
+    <p class="lead">MasriSeek is the course project of four students in DSAI 456, Speech Recognition, Fall 2026.</p>
+  </header>
 
-    <section class="about-block">
-      <h2 class="ev-h">Reproduce it</h2>
-      <ol class="steps-list">
-        <li>Clone <a href="https://github.com/faridaali2545/MasriSeek">github.com/faridaali2545/MasriSeek</a>. The tag <code>spec-v1</code> freezes the first design,
-          <code>final-run</code> is the commit the v1 test ran from, and <code>spec-v2</code> freezes the second.</li>
-        <li>Each phase has a notebook in <code>notebooks/</code> that runs its scripts and keeps the outputs.</li>
-        <li>The caches (Whisper guesses, audio checks, pitch features) live in a private Hugging Face dataset, because the audio licence forbids sharing them.</li>
-        <li>This site: <code>pip install -r requirements-demo.txt</code>, then <code>python demo/site.py</code>, then open 127.0.0.1:8000.</li>
-      </ol>
-    </section>
+  <nav class="doc-toc" aria-label="On this page"><a href="#team">Team</a><a href="#reproduce">Reproduce it</a><a href="#data">Data and licences</a><a href="#limits">Limits</a><a href="#credits">Credits</a></nav>
 
-    <section class="about-block">
-      <h2 class="ev-h">Data and licences</h2>
-      <dl class="licences">
-        <dt>Casablanca, Egypt and seven more dialects</dt><dd>CC BY-NC-ND 4.0. Audio and transcripts stay on the team's laptops; this site only serves them to 127.0.0.1.</dd>
-        <dt>MGB-3 Egyptian broadcast</dt><dd>Handled under the same rules as Casablanca.</dd>
-        <dt>Whisper large-v3</dt><dd>OpenAI, MIT licence. Run with beam 5 and five returned guesses.</dd>
-        <dt>Fonts</dt><dd>Alexandria and Readex Pro, SIL Open Font License, stored in the repository.</dd>
-      </dl>
-    </section>
+  <section class="doc-sec" id="team" aria-labelledby="h-team">
+    <h2 id="h-team">Team</h2>
+    <ul class="team">
+      <li>Ahmed Moatasem</li><li>Omar Zayed</li><li>Farida Ali</li><li>Malak Khaled</li>
+    </ul>
+  </section>
 
-    <section class="about-block">
-      <h2 class="ev-h">Limits</h2>
-      <ul class="limits">
-        <li>Whisper gets almost half the words wrong on this speech (46.6% WER on the Egypt test set), so a phrase it never wrote anywhere close cannot be found.</li>
-        <li>The audio check needs a GPU. On this laptop it runs from cached scores, so a phrase typed live gets the letter-swap stage and no percentage; the page says so.</li>
-        <li>Development numbers are in-sample: the probability model was fitted on those sets. Only the test sets judge the claims.</li>
-        <li>Test sets hold 200 to 500 phrases each, so small differences carry wide intervals.</li>
-        <li>The example phrases under the search box were picked because keyword search misses them. They show what MasriSeek fixes, not how often.</li>
-        <li>The v1 primary test was significant (+0.028) but missed its registered +0.05 target.</li>
-      </ul>
-    </section>
-  </div>
+  <section class="doc-sec" id="reproduce" aria-labelledby="h-rep">
+    <h2 id="h-rep">Reproduce it</h2>
+    <ol class="steps">
+      <li><p>Clone the repository. The tag <code>spec-v1</code> froze the first design, <code>final-run</code> is the commit the v1 test ran from,
+        and <code>spec-v2</code> freezes the second.</p>
+        <pre><code>git clone https://github.com/faridaali2545/MasriSeek
+cd MasriSeek
+git checkout spec-v1</code></pre></li>
+      <li><p>Each phase has a notebook in <code>notebooks/</code> that runs its scripts and keeps the outputs: counts, IDs and plots, never transcripts.</p></li>
+      <li><p>The caches (Whisper's five copies, the audio checks, the pitch features) live in a private Hugging Face dataset, because the audio licence forbids sharing them.</p></li>
+      <li><p>This site, on your own machine:</p>
+        <pre><code>pip install -r requirements-demo.txt
+python demo/site.py        # then open http://127.0.0.1:8000</code></pre></li>
+    </ol>
+  </section>
+
+  <section class="doc-sec" id="data" aria-labelledby="h-data">
+    <h2 id="h-data">Data and licences</h2>
+    <dl class="fields">
+      <div><dt>Casablanca: Egypt and seven more dialects</dt><dd>CC BY-NC-ND 4.0. Audio, transcripts and anything derived from them stay on the team's laptops and a private cache; this site only serves them to 127.0.0.1. The public copy of the site shows numbers and the team's own illustration, nothing more.</dd></div>
+      <div><dt>MGB-3 Egyptian broadcast</dt><dd>Handled under the same rules as Casablanca.</dd></div>
+      <div><dt>Whisper large-v3</dt><dd>OpenAI, MIT licence. Run with beam 5, returning five copies per clip.</dd></div>
+    </dl>
+  </section>
+
+  <section class="doc-sec" id="limits" aria-labelledby="h-limits">
+    <h2 id="h-limits">Limits</h2>
+    <ul class="limits">
+      <li>Whisper gets almost half the words wrong on this speech (46.6% WER on the Egypt test set), so a phrase it never wrote anywhere close cannot be found.</li>
+      <li>The audio check needs a GPU. On this laptop it runs from cached scores, so a phrase typed live gets the letter-swap stage and no score; the Search page says so.</li>
+      <li>Development numbers are in-sample: the probability model was fitted on those sets. Only the held-out sets judge the claims.</li>
+      <li>Test sets hold 200 to 500 phrases each, so small differences carry wide intervals.</li>
+      <li>The example phrases on the Search page were picked because keyword search misses them. They show what MasriSeek fixes, not how often.</li>
+      <li>The v1 primary test was significant (+0.028) but missed its registered +0.05 target.</li>
+    </ul>
+  </section>
+
+  <section class="doc-sec" id="credits" aria-labelledby="h-credits">
+    <h2 id="h-credits">Credits</h2>
+    <dl class="fields">
+      <div><dt>Type</dt><dd>Alexandria (the Alexandria Project Authors) and Readex Pro (the Readex Pro Project Authors), both under the SIL Open Font License, subset and stored in the repository. The Story's grand letter is drawn from Alexandria's own outlines.</dd></div>
+      <div><dt>Tools</dt><dd>Whisper through Hugging Face Transformers and PyTorch; NumPy, SciPy and scikit-learn for the engine and its statistics; Praat, through Parselmouth, for pitch; FastAPI for this site, which uses no frontend framework or chart library.</dd></div>
+    </dl>
+  </section>
 </main>
+
+<footer class="footer"><div class="wrap">
+  <span>MasriSeek, a speech recognition course project, 2026.</span>
+  <nav aria-label="Footer"><a href="index.html">Story</a><a href="results.html">Evidence</a></nav>
+</div></footer>
+
 <script type="module">
   import { header } from "./js/nav.js";
   header();

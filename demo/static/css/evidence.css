@@ -1,0 +1,192 @@
+/* Evidence (Read): a report. Sheets and hairlines, figures that sit still, red only on held-out numbers. */
+
+.ev { padding-top: var(--s-12); }
+.ev-head { display: grid; gap: var(--s-4); max-width: 820px; }
+.ev-head .lead { font-size: 18px; color: var(--ink-2); max-width: var(--measure); }
+
+/* the sealed envelope: a strip across the head of the report */
+.envelope-strip { margin-top: var(--s-4); padding: var(--s-4) var(--pad-sheet); background: var(--sheet); border: 1px solid var(--rule-strong);
+  border-top: 3px solid var(--seal); display: grid; gap: var(--s-3); }
+.env-tag { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-2) var(--s-4); font-size: 15px; }
+.env-list { list-style: none; padding: 0; margin: 0; display: grid; gap: var(--s-1); border-top: 1px solid var(--rule); padding-top: var(--s-3); }
+.env-list li { display: flex; justify-content: space-between; gap: var(--s-4); font-size: 15px; }
+.env-list .num { color: var(--ink-2); font-size: 14px; }
+.env-next { font-size: var(--t-meta); color: var(--ink-2); }
+
+/* sections: a finding as the title, a line of method under it */
+.ev-sec { padding-top: var(--s-16); }
+.ev-sec h2 { font-size: var(--t-h2); font-weight: 600; max-width: 30ch; }
+.ev-sec .sub { margin-top: var(--s-2); color: var(--ink-2); max-width: var(--measure); font-size: 16px; }
+.ev-sec > :is(div, figure):not(.pair) { margin-top: var(--s-6); }
+.note { margin-top: var(--s-4); color: var(--ink-2); font-size: 15px; max-width: var(--measure); }
+.note .seal-mark { margin-inline-end: var(--s-1); vertical-align: -5px; }
+.note b { color: var(--ink); font-weight: 500; }
+.pair, .pair-sec { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--s-8); align-items: start; }
+.pair { margin-top: var(--s-6); }
+.pair-sec > div > div { margin-top: var(--s-6); }
+
+/* the development switch: one segmented control, sticky under the masthead */
+.dev-bar { position: sticky; top: 60px; z-index: 30; margin-top: var(--s-16); display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-2) var(--s-4);
+  padding: var(--s-3) 0; background: var(--paper); border-bottom: 1px solid var(--rule); }
+.dev-label { font-size: var(--t-meta); color: var(--ink-2); }
+.segmented { display: inline-flex; border: 1px solid var(--rule-strong); border-radius: var(--r-control); padding: 2px; background: var(--sheet); }
+.segmented button { min-height: 36px; padding: 0 var(--s-3); border: 0; background: transparent; color: var(--ink-2); font-size: 14px; border-radius: 1px; }
+.segmented button[aria-checked="true"] { background: var(--ink); color: var(--on-ink); }
+@media (hover: hover) { .segmented button[aria-checked="false"]:hover { color: var(--ink); background: var(--hover); } }
+
+/* stat tiles: the number, then what it means */
+.stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: var(--s-4); }
+.stat { display: grid; gap: var(--s-2); align-content: start; padding: var(--pad-sheet); background: var(--sheet); border: 1px solid var(--rule); }
+.stat > b { font: 600 40px/1 var(--f-display); font-variant-numeric: tabular-nums; }
+.stat > span { font-size: 15px; color: var(--ink-2); }
+
+/* ---------- figures ---------- */
+.chart { display: grid; gap: var(--s-3); padding: var(--pad-sheet); background: var(--sheet); border: 1px solid var(--rule); min-width: 0; }
+.chart.sealed { border-top: 3px solid var(--seal); }
+.chart figcaption { font: 500 17px/1.4 var(--f-text); max-width: 60ch; }
+.chart svg { width: 100%; max-width: 760px; height: auto; overflow: visible; font-family: var(--f-text); }
+.chart-note { font-size: 13px; color: var(--ink-2); }
+.chart-note .seal-mark { font-size: 13px; vertical-align: -6px; margin-inline-end: var(--s-1); }
+.legend { display: flex; flex-wrap: wrap; gap: var(--s-2) var(--s-4); font-size: 13px; color: var(--ink-2); }
+.lg { display: inline-flex; align-items: center; gap: var(--s-2); }
+.lg i { width: 18px; height: 0; border-top: 2px solid currentColor; }
+.lg i.dot { width: 10px; height: 10px; border: 0; border-radius: 50%; background: currentColor; }
+.lg.dashed i { border-top-style: dashed; }
+.lg.s-ms { color: var(--chart-violet); }
+.lg.s-kw { color: var(--graphite); }
+.lg.s-soft { color: var(--chart-violet); }
+.lg.s-soft i { border-top-style: dotted; }
+.lg > * + * { color: var(--ink-2); }
+
+.ctick text { font-size: 12px; fill: var(--ink-2); font-variant-numeric: tabular-nums; }
+.ctick line { stroke: var(--rule-strong); }
+.ctick .grid { stroke: var(--rule); }
+.axis-label { font-size: 12px; fill: var(--ink-2); }
+.series path { fill: none; stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
+.series.s-ms path, .series.s-ms .dot-pt { stroke: var(--chart-violet); }
+.series.s-kw path, .series.s-kw .dot-pt { stroke: var(--graphite); }
+.series.s-soft path, .series.s-soft .dot-pt { stroke: var(--chart-violet); }
+.series.s-soft path { stroke-dasharray: 0.006 0.012; }
+.series.dashed path { stroke-dasharray: 0.02 0.012; }
+.dot-pt { fill: var(--sheet); stroke-width: 2; }
+@media (prefers-reduced-motion: no-preference) {
+  .chart .series:not(.dashed):not(.s-soft) path { stroke-dasharray: 1; stroke-dashoffset: 1; transition: stroke-dashoffset 700ms var(--spring); }
+  .chart.drawn .series:not(.dashed):not(.s-soft) path { stroke-dashoffset: 0; }
+}
+
+/* dumbbell */
+.db-name { font: 500 15px var(--f-text); fill: var(--ink); }
+.db-n { font-size: 12px; fill: var(--ink-2); }
+.db-link { stroke: var(--rule-strong); stroke-width: 3; }
+.db-kw { fill: var(--graphite); stroke: var(--sheet); stroke-width: 2; }
+.db-ms { fill: var(--chart-violet); stroke: var(--sheet); stroke-width: 2; }
+.db-v { font: 500 13px var(--f-display); font-variant-numeric: tabular-nums; fill: var(--ink); }
+.db-v.kw { fill: var(--ink-2); }
+
+/* forest */
+.zero { stroke: var(--ink); stroke-width: 1; }
+.f-group { font: 500 13px var(--f-text); fill: var(--ink); }
+.f-label, .f-n { font-size: 12px; fill: var(--ink-2); }
+.f-row line { stroke: var(--graphite); stroke-width: 2; stroke-linecap: round; }
+.f-row circle { fill: var(--sheet); stroke: var(--graphite); stroke-width: 2; }
+.f-row.pos line, .f-row.pos circle { stroke: var(--chart-violet); }
+.f-row.pos circle { fill: var(--chart-violet); }
+.f-row.neg circle { fill: var(--ink); stroke: var(--ink); }
+.f-row.neg line { stroke: var(--ink); }
+
+/* horizontal bars: thin, labelled at the end */
+.hbars { display: grid; gap: var(--s-2); }
+.hb { display: grid; grid-template-columns: minmax(0, 14em) minmax(0, 1fr) 4.5em; align-items: center; gap: var(--s-3); font-size: 14px; }
+.hb-l { color: var(--ink-2); }
+.hb.on .hb-l { color: var(--ink); font-weight: 500; }
+.hb-t { position: relative; height: 10px; }
+.hb-t i { position: absolute; inset: 0 auto 0 0; background: var(--graphite); border-radius: 0 2px 2px 0; }
+.hb.on .hb-t i { background: var(--chart-violet); }
+.hb-v { text-align: end; font-size: 14px; }
+.bar-line .hb-t b { position: absolute; left: var(--bar); top: -6px; bottom: -6px; width: 2px; background: var(--ink); }
+.bar-line .hb-t i { background: var(--chart-violet); }
+
+/* table view under each figure */
+.tview summary { width: max-content; font-size: 13px; color: var(--ink-2); cursor: pointer; padding: var(--s-1) 0; }
+.tview summary:hover { color: var(--ink); }
+.tview-in { overflow-x: auto; margin-top: var(--s-2); }
+.tview table, .data, .claims, .heat { border-collapse: collapse; width: 100%; font-size: 14px; }
+.tview :is(th, td), .data :is(th, td) { padding: 6px var(--s-3); border-bottom: 1px solid var(--rule); text-align: start; font-weight: 400; }
+.tview thead th, .data thead th, .claims thead th { font-size: 13px; color: var(--ink-2); border-bottom: 1px solid var(--rule-strong); font-weight: 500; }
+.tview td, .data td.num { font-variant-numeric: tabular-nums; }
+.table-wrap { overflow-x: auto; background: var(--sheet); border: 1px solid var(--rule); }
+.data caption { text-align: start; padding: var(--s-3); font-weight: 500; }
+.data td[lang="ar"] { font-family: var(--f-display); }
+
+/* claims: shape, word, then colour */
+.claims :is(th, td) { padding: var(--s-3); border-bottom: 1px solid var(--rule); text-align: start; vertical-align: top; }
+.claims td small { display: block; font-size: 13px; color: var(--ink-2); margin-top: 2px; }
+.claims .c-id { width: 3.5em; color: var(--ink-2); font-size: 14px; }
+.claims .num { font-size: 14px; white-space: nowrap; }
+.claims tr.fam th { padding-top: var(--s-4); font: 500 13px/1 var(--f-text); color: var(--ink-2); background: var(--paper); }
+.cv { display: inline-flex; align-items: center; gap: var(--s-2); white-space: nowrap; }
+.cv svg { width: 18px; height: 18px; flex: none; }
+tr.hold .cv { color: var(--stamp); font-weight: 500; }
+tr.fail .cv { color: var(--ink); }
+tr.wait .cv, tr.dropped .cv { color: var(--ink-2); }
+
+/* the dialect heatmap */
+.heat :is(th, td) { padding: var(--s-2); text-align: center; border: 2px solid var(--sheet); font-variant-numeric: tabular-nums; }
+.heat th { font-size: 12px; color: var(--ink-2); font-weight: 500; }
+.heat th[scope="row"] { text-align: end; }
+.heat td { font: 500 14px var(--f-display); min-width: 52px; }
+.heat td.diag { outline: 2px solid var(--ink); outline-offset: -4px; }
+.heat td.na { color: var(--ink-2); }
+
+/* ---------- About: a file of five parts ---------- */
+.doc .ev-head { max-width: var(--measure); }
+.doc-toc { position: sticky; top: 60px; z-index: 20; display: flex; flex-wrap: wrap; gap: var(--s-1) var(--s-4); margin-top: var(--s-8); padding: var(--s-3) 0;
+  background: var(--paper); border-bottom: 1px solid var(--rule); font-size: 15px; }
+.doc-toc a { color: var(--ink-2); text-decoration: none; }
+.doc-toc a:hover { color: var(--ink); text-decoration: underline; }
+.doc-sec { max-width: var(--measure); padding-top: var(--s-12); scroll-margin-top: 120px; }
+.doc-sec h2 { font-size: var(--t-h2); font-weight: 600; margin-bottom: var(--s-4); }
+.team { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: var(--s-2); }
+.team li { padding: var(--s-3) var(--s-4); background: var(--sheet); border: 1px solid var(--rule); font-weight: 500; }
+.steps { padding-inline-start: 1.4em; margin: 0; display: grid; gap: var(--s-4); }
+.steps li::marker { font-family: var(--f-display); font-weight: 500; color: var(--ink-2); }
+.steps p { color: var(--ink); }
+pre { margin: var(--s-3) 0 0; padding: var(--s-4); background: var(--sheet); border: 1px solid var(--rule); overflow-x: auto; }
+pre code { background: none; padding: 0; font: 400 14px/1.6 ui-monospace, "Cascadia Mono", Consolas, monospace; }
+.fields { margin: 0; display: grid; border-top: 1px solid var(--rule-strong); }
+.fields > div { display: grid; grid-template-columns: minmax(0, 14em) minmax(0, 1fr); gap: var(--s-4); padding: var(--s-4) 0; border-bottom: 1px solid var(--rule); }
+.fields dt { font-weight: 500; }
+.fields dd { margin: 0; color: var(--ink-2); }
+.limits { padding-inline-start: 1.2em; margin: 0; display: grid; gap: var(--s-3); color: var(--ink-2); }
+.limits li::marker { color: var(--ink); }
+
+/* ---------- phones ---------- */
+@media (max-width: 860px) {
+  .pair, .pair-sec { grid-template-columns: 1fr; }
+  .dev-bar { position: static; }
+  .doc-toc { position: static; }
+  .fields > div { grid-template-columns: 1fr; gap: var(--s-1); }
+  .segmented { width: 100%; }
+  .segmented button { flex: 1; padding: var(--s-2); line-height: 1.2; }
+  .hb { grid-template-columns: minmax(0, 9em) minmax(0, 1fr) 4em; font-size: 13px; }
+  .claims .c-id { display: none; }
+  .claims td:nth-child(4), .claims th:nth-child(4) { display: none; }
+}
+
+@media (forced-colors: active) {
+  .series path, .db-link, .f-row line { stroke: CanvasText; }
+  .db-ms, .f-row.pos circle, .hb-t i { fill: Highlight; background: Highlight; forced-color-adjust: none; }
+  .heat td { forced-color-adjust: none; }
+}
+
+/* graders print the report */
+@media print {
+  .dev-bar { position: static; }
+  .doc-toc { position: static; }
+  .fields > div { grid-template-columns: 1fr; gap: var(--s-1); }
+  .tview { display: block; }
+  .tview summary { display: none; }
+  .tview-in { overflow: visible; }
+  .chart, .stat, .table-wrap { break-inside: avoid; }
+  .ev-sec { padding-top: var(--s-8); }
+}

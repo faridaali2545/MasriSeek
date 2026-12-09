@@ -303,8 +303,8 @@ def scenes(d: Demo, split: str) -> dict:
 
 
 def export(out: Path) -> None:
-    """A static public copy of the site in `out`: Home, How it works (on the team's illustration), Evidence,
-    Questions (no Listen section) and About, with the numbers as data/*.json snapshots of the same endpoints and
+    """A static public copy of the site in `out`: the Story (on the team's illustration), Evidence,
+    and About, with the numbers as data/*.json snapshots of the same endpoints and
     the same whitelist. No Search page, audio, transcript, query text or clip id. A person on the team reads it
     before it goes anywhere; this command never publishes it."""
     import shutil
@@ -314,7 +314,7 @@ def export(out: Path) -> None:
         sys.exit("write the public copy outside the repository, so it is never committed before a person checks it")
     if out.exists() and any(out.iterdir()):
         sys.exit(f"{out} is not empty")
-    skip = {"search.html", "js/search.js"}
+    skip = {"search.html", "js/search.js", "css/search.css"}
     for f in STATIC.rglob("*"):
         rel = f.relative_to(STATIC).as_posix()
         if f.is_dir() or rel in skip:

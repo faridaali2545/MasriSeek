@@ -2,65 +2,9 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
 <title>How it works | MasriSeek</title>
-<link rel="icon" href="data:,">
-<script>document.documentElement.dataset.theme = localStorage.getItem("theme") || "light";</script>
-<link rel="stylesheet" href="css/site.css">
+<meta http-equiv="refresh" content="0; url=index.html#how">
+<link rel="canonical" href="index.html#how">
 </head>
-<body>
-<main class="how">
-  <h1 class="how-title">How MasriSeek finds a phrase Whisper misheard</h1>
-  <p class="how-lead">One real search from the development set, step by step. Scroll to follow it.</p>
-  <p class="how-query" id="query" lang="ar" dir="rtl"></p>
-
-  <div class="story">
-    <div class="steps">
-      <section class="step-text" data-n="0">
-        <h2>It starts with a recording</h2>
-        <p>MasriSeek searches the sound, not a written transcript. This clip is one of <b id="n-clips">the</b> recordings in the set.</p>
-      </section>
-      <section class="step-text" data-n="1">
-        <h2>Whisper writes several guesses</h2>
-        <p>The speech recogniser does not give one answer. It writes its <b id="n-hyps">five</b> best guesses for every clip, and MasriSeek keeps all of them.</p>
-      </section>
-      <section class="step-text" data-n="2">
-        <h2>Keyword search needs the exact letters</h2>
-        <p id="kw-text">Keyword search only finds a clip when one of Whisper's guesses spells the phrase letter for letter.</p>
-      </section>
-      <section class="step-text" data-n="3">
-        <h2>MasriSeek knows how Whisper mishears</h2>
-        <p>From hours of Egyptian speech it learned which letters Whisper confuses, drops or adds. It matches the phrase through those swaps.</p>
-      </section>
-      <section class="step-text" data-n="4">
-        <h2>It asks Whisper to listen again</h2>
-        <p>For the best candidates, MasriSeek puts the typed words into Whisper's guess and asks how likely they are given the audio.</p>
-      </section>
-      <section class="step-text" data-n="5">
-        <h2>Then it says how sure it is</h2>
-        <p id="trust-text">Every result gets a calibrated probability. A result above the threshold gets the seal; when even the best match is too unlikely, MasriSeek says the phrase is probably not there.</p>
-      </section>
-      <section class="step-text" data-n="6">
-        <h2>The outcome</h2>
-        <p id="end-text"></p>
-        <p><a class="button" id="try" href="search.html">Run this search yourself</a></p>
-      </section>
-    </div>
-
-    <div class="stage" id="stage" aria-live="polite">
-      <div class="panel" data-n="0">
-        <div class="big-wave"><button class="play" id="how-play" type="button" aria-label="Play the clip"></button><canvas id="how-wave"></canvas></div>
-        <p class="panel-cap" id="clip-cap"></p>
-      </div>
-      <div class="panel" data-n="1"><ol class="guesses" id="guesses"></ol></div>
-      <div class="panel" data-n="2"><ol class="guesses exact" id="exact"></ol></div>
-      <div class="panel" data-n="3"><div class="matched" id="matched" lang="ar"></div><div class="morphs" id="swaps"></div></div>
-      <div class="panel" data-n="4"><div id="listen"></div></div>
-      <div class="panel" data-n="5"><div class="trust-big" id="trust"></div></div>
-      <div class="panel" data-n="6"><div class="race" id="how-race"></div></div>
-    </div>
-  </div>
-</main>
-<script type="module" src="js/how.js"></script>
-</body>
+<body><p>How it works is now a chapter of the Story: <a href="index.html#how">go to it</a>.</p></body>
 </html>

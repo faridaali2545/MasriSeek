@@ -1,0 +1,105 @@
+/* MasriSeek design tokens: صورة طبق الأصل, the certified true copy.
+   Paper is security paper, ink is blue-black, violet is the stamp (MasriSeek certified it), wax red is the seal
+   (held-out evidence). Every colour pair below was checked for WCAG AA on 9 Dec 2026; see the UI plan doc. */
+
+/* ---------- fonts: Alexandria speaks (500, 600), Readex Pro reads (400, 500), Readex variable for karaoke ---------- */
+@font-face { font-family: "Alexandria"; src: url("../vendor/fonts/alexandria-arabic-500.woff2") format("woff2"); font-weight: 500; font-display: swap; unicode-range: U+0600-06FF, U+0750-077F, U+FB50-FDFF, U+FE70-FEFF; }
+@font-face { font-family: "Alexandria"; src: url("../vendor/fonts/alexandria-arabic-600.woff2") format("woff2"); font-weight: 600; font-display: swap; unicode-range: U+0600-06FF, U+0750-077F, U+FB50-FDFF, U+FE70-FEFF; }
+@font-face { font-family: "Alexandria"; src: url("../vendor/fonts/alexandria-latin-500.woff2") format("woff2"); font-weight: 500; font-display: swap; }
+@font-face { font-family: "Alexandria"; src: url("../vendor/fonts/alexandria-latin-600.woff2") format("woff2"); font-weight: 600; font-display: swap; }
+@font-face { font-family: "Readex"; src: url("../vendor/fonts/readex-pro-arabic-400.woff2") format("woff2"); font-weight: 400; font-display: swap; unicode-range: U+0600-06FF, U+0750-077F, U+FB50-FDFF, U+FE70-FEFF; }
+@font-face { font-family: "Readex"; src: url("../vendor/fonts/readex-pro-arabic-500.woff2") format("woff2"); font-weight: 500; font-display: swap; unicode-range: U+0600-06FF, U+0750-077F, U+FB50-FDFF, U+FE70-FEFF; }
+@font-face { font-family: "Readex"; src: url("../vendor/fonts/readex-pro-latin-400.woff2") format("woff2"); font-weight: 400; font-display: swap; }
+@font-face { font-family: "Readex"; src: url("../vendor/fonts/readex-pro-latin-500.woff2") format("woff2"); font-weight: 500; font-display: swap; }
+/* the karaoke line only: Arabic, weight 400-500, HEXP 0-60 */
+@font-face { font-family: "Readex Var"; src: url("../vendor/fonts/readex-pro-arabic-var.woff2") format("woff2"); font-weight: 400 500; font-display: swap; unicode-range: U+0600-06FF, U+0750-077F, U+FB50-FDFF, U+FE70-FEFF; }
+/* metric-matched fallbacks (measured against Arial), so the swap does not move the layout */
+@font-face { font-family: "Alexandria Fallback"; src: local("Arial"); size-adjust: 113.5%; ascent-override: 85.2%; descent-override: 22.1%; line-gap-override: 0%; }
+@font-face { font-family: "Readex Fallback"; src: local("Arial"); size-adjust: 107.8%; ascent-override: 92.8%; descent-override: 23.2%; line-gap-override: 0%; }
+
+:root {
+  /* ---------- colour: Paper (default, for projection) ---------- */
+  --paper: #F2F5F0;        /* page ground: security paper */
+  --sheet: #FFFFFF;        /* forms, tables, the result sheet */
+  --ink: #18202A;          /* text, rules, primary buttons: 14.9:1 */
+  --ink-2: #4D5662;        /* secondary text, fill-in lines: 6.8:1 */
+  --stamp: #483A9A;        /* certified verdicts, the found span, focus: 8.1:1 */
+  --stamp-tint: #ECEDFF;   /* band behind the found span, the selected row */
+  --seal: #A5292B;         /* sealed (held-out) evidence only: 6.5:1 */
+  --graphite: #767B81;     /* baseline chart series; non-text marks only */
+  --guilloche: #C8DECC;    /* security pattern; carries no meaning */
+  --chart-violet: #5D4FB9; /* MasriSeek's chart series */
+  --on-ink: #FFFFFF;
+  --heat-1: #B2B1E6; --heat-2: #8E8BD6; --heat-3: #6E65C2; --heat-4: #5344A9; --heat-5: #3C2A8A;
+  --heat-ink-light: var(--ink); --heat-ink-dark: #FFFFFF;
+  /* rules are ink at a fixed strength, never a new grey */
+  --rule: color-mix(in srgb, var(--ink) 12%, transparent);
+  --rule-strong: color-mix(in srgb, var(--ink) 20%, transparent);
+  --hover: color-mix(in srgb, var(--ink) 5%, transparent);
+  --masthead: color-mix(in srgb, var(--paper) 82%, transparent);
+  --lift: 0 1px 0 color-mix(in srgb, var(--ink) 6%, transparent), 0 12px 24px -16px color-mix(in srgb, var(--ink) 24%, transparent);
+  color-scheme: light;
+
+  /* ---------- type ---------- */
+  --f-display: "Alexandria", "Alexandria Fallback", "Segoe UI", Tahoma, sans-serif;
+  --f-text: "Readex", "Readex Fallback", "Segoe UI", Tahoma, sans-serif;
+  --f-karaoke: "Readex Var", "Readex", "Readex Fallback", "Segoe UI", Tahoma, sans-serif;
+  --t-grand: clamp(120px, 26vw, 320px);
+  --t-display: clamp(40px, 6vw, 72px);
+  --t-h1: 44px;
+  --t-h2: 28px;
+  --t-h3: 19px;
+  --t-body: 17px;
+  --t-body-ar: 19px;       /* Arabic at about 1.12x the Latin size, to match perceived size */
+  --t-query: 26px;
+  --t-meta: 14px;
+  --lh-tight: 1.1;
+  --lh-head: 1.25;
+  --lh-body: 1.55;
+  --lh-ar: 1.75;
+
+  /* ---------- space: a 4 px base ---------- */
+  --s-1: 4px; --s-2: 8px; --s-3: 12px; --s-4: 16px; --s-6: 24px; --s-8: 32px; --s-12: 48px; --s-16: 64px; --s-24: 96px; --s-32: 128px;
+  --pad-sheet: 24px;
+  --pad-row: 12px;
+  --gap-section: 96px;
+  --gutter: 24px;
+  --max: 1200px;
+  --measure: 68ch;
+  --measure-ar: 62ch;
+
+  /* ---------- shape: one radius per level ---------- */
+  --r-paper: 0;
+  --r-control: 2px;
+  --r-seal: 6px;
+  --hit: 44px;
+
+  /* ---------- motion: critically damped springs, precomputed (no library) ---------- */
+  --spring: linear(0, 0.181, 0.456, 0.672, 0.813, 0.897, 0.945, 0.971, 0.985, 0.992, 0.996, 0.998, 1);
+  --dur-ui: 515ms;         /* response 0.35 s: drawer, view changes, chapter reveals */
+  --dur-press: 294ms;      /* response 0.2 s: the stamp */
+  --dur-tap: 100ms;        /* press feedback */
+  --dur-fade: 150ms;       /* text swaps, reduced-motion crossfades */
+}
+
+/* ---------- colour: Carbon (chosen for a dark hall, validated against #1D2032, not inverted) ---------- */
+:root[data-theme="carbon"] {
+  --paper: #141728;
+  --sheet: #1D2032;
+  --ink: #E8EBF1;
+  --ink-2: #B0B8C5;
+  --stamp: #A3A0F3;
+  --stamp-tint: #2B294B;
+  --seal: #E97871;
+  --graphite: #6B7177;
+  --guilloche: #28372B;
+  --chart-violet: #948FE8;
+  --on-ink: #141728;
+  --heat-1: #504C8A; --heat-2: #6660AE; --heat-3: #7C76CD; --heat-4: #948FE5; --heat-5: #ADABF2;
+  --heat-ink-light: #FFFFFF; --heat-ink-dark: #141728;
+  color-scheme: dark;
+}
+
+@media (max-width: 720px) {
+  :root { --t-h1: 32px; --t-h2: 24px; --t-h3: 18px; --pad-sheet: 16px; --gap-section: 64px; --t-query: 22px; }
+}

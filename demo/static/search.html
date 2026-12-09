@@ -4,54 +4,75 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Search | MasriSeek</title>
-<link rel="icon" href="data:,">
-<script>document.documentElement.dataset.theme = localStorage.getItem("theme") || "light";</script>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='14' fill='none' stroke='%23483A9A' stroke-width='2.4'/%3E%3Ccircle cx='16' cy='16' r='9.5' fill='none' stroke='%23483A9A' stroke-width='1.2'/%3E%3C/svg%3E">
+<script>{const t=localStorage.getItem("theme");document.documentElement.dataset.theme=(t==="carbon"||t==="stage")?"carbon":"paper";}</script>
+<link rel="preload" href="vendor/fonts/readex-pro-arabic-400.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="css/tokens.css">
 <link rel="stylesheet" href="css/site.css">
+<link rel="stylesheet" href="css/search.css">
 </head>
-<body>
-<main>
-  <h1 class="hero-ar" lang="ar">دوّر على الكلام، حتى لو Whisper سمعه غلط</h1>
-  <p class="hero-en">Type a phrase in Egyptian Arabic. Keyword search and MasriSeek look through the same recordings.</p>
+<body class="search-page">
+<a class="skip" href="#q">Skip to the phrase field</a>
+<header class="masthead"><div class="wrap bar">
+  <a class="brand" href="index.html"><svg viewBox="0 0 30 30" aria-hidden="true"><circle cx="15" cy="15" r="13.4" fill="none" stroke="currentColor" stroke-width="1.6"/><circle cx="15" cy="15" r="9.6" fill="none" stroke="currentColor" stroke-width="0.8"/><circle cx="15" cy="15" r="2.4" fill="var(--stamp)"/></svg><span>MasriSeek</span></a>
+  <nav aria-label="Site"><ul class="nav">
+    <li><a href="index.html">Story</a></li>
+    <li data-local><a href="search.html">Search</a></li>
+    <li><a href="results.html">Evidence</a></li>
+    <li><a href="about.html">About</a></li>
+  </ul></nav>
+  <div class="bar-end"><button class="tool palette-btn" type="button" title="Jump to a page, an example or an action"></button><button class="tool theme-btn" type="button" title="Switch theme (T)"></button></div>
+</div></header>
 
-  <form class="searchbox" id="form" role="search">
-    <span class="eq" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>
-    <input type="search" id="q" lang="ar" dir="rtl" placeholder="مثلاً: مصاريف الجامعة" aria-label="Phrase to search for" autocomplete="off">
-    <button class="button" type="submit" id="go"></button>
-  </form>
-
-  <div class="controls">
-    <select class="select" id="index" aria-label="Recordings to search"></select>
-    <label class="switch"><input type="checkbox" id="only-q"> Only clips said as a question</label>
-    <span class="mode" id="mode" hidden></span>
+<main class="wrap search">
+  <div class="search-head">
+    <h1 class="page-title">Search the recordings</h1>
+    <div class="scope">
+      <label class="scope-pick"><span>Recordings</span><select id="index"></select></label>
+      <label class="check-opt"><input type="checkbox" id="only-q"><span>Only clips said as a question</span></label>
+    </div>
   </div>
 
+  <form class="form-strip" id="form" role="search">
+    <div class="field">
+      <label for="q">Phrase, in Egyptian Arabic</label>
+      <input class="fill" type="search" id="q" lang="ar" dir="auto" placeholder="مثلاً: مصاريف الجامعة" autocomplete="off" spellcheck="false" enterkeyhint="search">
+    </div>
+    <button class="btn" type="submit" id="go">Search</button>
+  </form>
   <div class="examples" id="examples"></div>
 
-  <section class="outcome" aria-live="polite">
-    <p class="status" id="status"></p>
-    <div id="notices"></div>
-    <div id="race"></div>
-  </section>
+  <section class="outcome" id="outcome" aria-live="polite" aria-atomic="true"></section>
 
-  <div class="results" id="results" hidden>
-    <section class="col kw" id="col-b2">
-      <div class="col-head"><h2>Keyword search</h2><p>Matches the exact letters Whisper wrote</p></div>
-      <div class="list"></div>
+  <div class="lanes" id="lanes" hidden>
+    <section class="lane kw" id="lane-b2" aria-labelledby="h-kw">
+      <header class="lane-head"><h2 id="h-kw">Keyword search</h2><p class="meta">The exact letters, in Whisper's five guesses</p><span class="lane-count num"></span></header>
+      <div class="hits" role="list"></div>
     </section>
-    <section class="col ms" id="col-masriseek">
-      <div class="col-head"><h2>MasriSeek</h2><p>Knows how Whisper mishears, then checks the audio</p></div>
-      <div class="list"></div>
+    <section class="lane ms" id="lane-masriseek" aria-labelledby="h-ms">
+      <header class="lane-head"><h2 id="h-ms">MasriSeek</h2><p class="meta">Through Whisper's mishearings, then checked against the audio</p><span class="lane-count num"></span></header>
+      <div class="hits" role="list"></div>
     </section>
   </div>
 
-  <p class="hint" id="hint"></p>
+  <p class="keys" id="keys"></p>
 </main>
 
-<div class="scrim" id="scrim"></div>
-<aside class="drawer" id="drawer" aria-labelledby="why-title" aria-hidden="true">
-  <header><h2 id="why-title">Why this result</h2><button class="close" id="why-close" type="button" aria-label="Close"></button></header>
-  <div class="body" id="why-body"></div>
+<aside class="why" id="why" aria-labelledby="why-title" hidden>
+  <header class="why-head"><h2 id="why-title">Why this result</h2><button class="tool why-close" id="why-close" type="button" aria-label="Close the explanation"></button></header>
+  <div class="why-body" id="why-body"></div>
 </aside>
+
+<div class="dock" id="dock" hidden>
+  <div class="wrap dock-in">
+    <button class="play-btn" id="dock-play" type="button" aria-label="Play"></button>
+    <div class="dock-text">
+      <div class="karaoke" id="karaoke" lang="ar" dir="rtl"></div>
+      <p class="meta"><span class="num" id="dock-time">0.0 s</span><span id="dock-what"></span></p>
+    </div>
+    <div class="dock-wave" id="dock-wave" title="Click to play from here"><canvas></canvas><svg viewBox="0 0 1000 100" preserveAspectRatio="none" aria-hidden="true"></svg><span class="rise" lang="ar" hidden>؟</span></div>
+  </div>
+</div>
 
 <script type="module" src="js/search.js"></script>
 </body>
