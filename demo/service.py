@@ -160,8 +160,10 @@ class Demo:
             from masriseek.normalize import normalize
             fusion = json.loads(p("models", "fusion.json").read_text())
             stored = {}
-            for r in iter_jsonl(p("cache", "verify", f"{split}.jsonl")):
-                stored.setdefault(normalize(r["query_raw"]), {})[r["clip_id"]] = r[CFG["verify"]["feature"]]
+            absent = p("cache", "verify", split.replace("_", "_absent_", 1) + ".jsonl")   # phrases not in the set
+            for f in [p("cache", "verify", f"{split}.jsonl")] + ([absent] if absent.exists() else []):
+                for r in iter_jsonl(f):
+                    stored.setdefault(normalize(r["query_raw"]), {})[r["clip_id"]] = r[CFG["verify"]["feature"]]
 
             def verifier(qn, q_raw, top):
                 return stored.get(qn)
@@ -200,6 +202,17 @@ class Demo:
     def first_correct(self, res: dict, side: str, relevant: set[str]) -> int | None:
         """Rank of the first relevant clip in a side's top 20 (None: not in the top 20)."""
         return next((k for k, (cid, _) in enumerate(res[f"{side}_top"], 1) if cid in relevant), None)
+
+    def trace(self, cid: str, res: dict) -> dict:
+        """Everything the How it works page shows for one result: every Whisper guess with its best match
+        highlighted, whether the exact query letters occur in it (what keyword search needs), and why()."""
+        from engine import highlight
+        c, qn = self.by_id[cid], res["query_norm"]
+        hyps = []
+        for k, h in enumerate(c.hyps):
+            _, s, e = self.model.best_span(qn, h)
+            hyps.append({"html": highlight(c.raws[k] if c.raws else h, (s, e)), "exact": bool(qn) and qn in h})
+        return {"query_norm": qn, "hyps": hyps, **self.why(cid, res)}
 
     def audio(self, cid: str):
         return self.src.get(self.m[cid])

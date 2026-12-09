@@ -1,7 +1,8 @@
 // Search page: one query, keyword search and MasriSeek on the same recordings.
 // Each MasriSeek result is an audio track: waveform with the matched span, the pitch line, a confidence ring.
-import { api, esc, header, toggleTheme } from "/js/nav.js";
+import { api, esc, header } from "/js/nav.js";
 import { icon } from "/js/icons.js";
+import { morph } from "/js/morph.js";
 
 header();
 const $ = id => document.getElementById(id);
@@ -45,10 +46,11 @@ function draw(el) {
 
 // ---------- pitch line (F0), revealed as the clip plays ----------
 function f0Path(f0, duration) {
+  // voiced runs of at least 4 frames, each smoothed with a 3-frame mean; short blips are pitch-tracker noise.
+  // rise: the last 500 ms of voiced speech, where the question detector reads the pitch slope (st_slope_500)
   const vals = f0.hz.filter(v => v);
-  if (vals.length < 3) return "";
+  if (vals.length < 3) return { d: "", rise: null };
   const lo = Math.min(...vals), hi = Math.max(...vals), span = Math.max(hi - lo, 1);
-  // voiced runs of at least 4 frames, each smoothed with a 3-frame mean; short blips are pitch-tracker noise
   const runs = [];
   let run = [];
   f0.t.forEach((t, i) => {
@@ -56,20 +58,32 @@ function f0Path(f0, duration) {
     else { if (run.length >= 4) runs.push(run); run = []; }
   });
   if (run.length >= 4) runs.push(run);
-  return runs.map(r => r.map(([t], i) => {
+  if (!runs.length) return { d: "", rise: null };
+  const pts = runs.map(r => r.map(([t], i) => {
     const w = r.slice(Math.max(0, i - 1), i + 2), v = w.reduce((a, b) => a + b[1], 0) / w.length;
-    return `${i ? "L" : "M"}${((t / duration) * 1000).toFixed(1)} ${(90 - ((v - lo) / span) * 80).toFixed(1)}`;
-  }).join("")).join("");
+    return [t, (t / duration) * 1000, 90 - ((v - lo) / span) * 80];
+  }));
+  const path = ps => ps.map(([, x, y], i) => `${i ? "L" : "M"}${x.toFixed(1)} ${y.toFixed(1)}`).join("");
+  const t1 = pts.at(-1).at(-1)[0], t0 = t1 - 0.5;
+  const tail = pts.map(r => r.filter(([t]) => t >= t0)).filter(r => r.length > 1);
+  return { d: pts.map(path).join(""), rise: tail.length ? { d: tail.map(path).join(""), t0, t1 } : null };
 }
 
 function drawF0(el) {
   const t = tracks.get(el), svg = el.querySelector(".wave svg");
   if (!t?.f0 || !svg) return;
-  const d = f0Path(t.f0, t.duration);
+  const { d, rise } = f0Path(t.f0, t.duration);
   const id = `clip-${Math.random().toString(36).slice(2)}`;
   svg.innerHTML = d ? `<defs><clipPath id="${id}"><rect class="reveal-rect" x="0" y="-10" width="0" height="120"/></clipPath></defs>
     <path d="${d}" style="opacity:.22" vector-effect="non-scaling-stroke"/>
-    <path d="${d}" clip-path="url(#${id})" vector-effect="non-scaling-stroke"/>` : "";
+    <path d="${d}" clip-path="url(#${id})" vector-effect="non-scaling-stroke"/>
+    ${t.question && rise ? `<path class="rise-path" d="${rise.d}" clip-path="url(#${id})" vector-effect="non-scaling-stroke"/>` : ""}` : "";
+  const mark = el.querySelector(".rise");
+  if (t.question && rise && mark) {
+    t.rise = rise;
+    mark.style.left = `${Math.min((rise.t1 / t.duration) * 100, 97)}%`;
+    mark.hidden = false;
+  }
 }
 
 function revealF0(el, frac) {
@@ -85,6 +99,7 @@ function tick() {
   revealF0(current, player.currentTime / t.duration);
   const live = t.span && player.currentTime >= t.span[0] - 0.05 && player.currentTime <= t.span[1] + 0.1;
   current.querySelectorAll("mark").forEach(m => m.classList.toggle("live", live));
+  if (t.rise) current.querySelector(".rise")?.classList.toggle("show", player.currentTime >= t.rise.t0);
   requestAnimationFrame(tick);
 }
 
@@ -141,7 +156,7 @@ function track(index, r, k) {
     <span class="num">${r.rank}</span>
     <div class="line" lang="ar">${r.html}</div>${conf}
     <div class="player"><button class="play" type="button" aria-label="Play from the match">${icon("play")}</button>
-      <div class="wave" title="Click to play from here"><canvas></canvas><svg viewBox="0 0 1000 100" preserveAspectRatio="none"></svg></div></div>
+      <div class="wave" title="Click to play from here"><canvas></canvas><svg viewBox="0 0 1000 100" preserveAspectRatio="none"></svg>${r.question ? '<span class="rise" lang="ar" hidden title="The pitch rises here: the detector reads this as a question">؟</span>' : ""}</div></div>
     <div class="foot">${truth}${q}${from}<button class="why-btn" type="button">${icon("why")}Why this result</button></div>
   </article>`;
 }
@@ -219,7 +234,8 @@ async function run(e) {
   mode.innerHTML = out.verified ? `${icon("verified")}Checked against the audio` : `${icon("layers")}Text match only`;
   mode.title = `System ${out.mode}`;
   $("status").textContent = `Keyword search took ${out.ms.b2} ms, MasriSeek ${out.ms.masriseek} ms.`;
-  $("notices").innerHTML = abstain(out) + out.notes.map(n => `<p class="notice">${esc(n)}</p>`).join("");
+  const notes = out.sides.masriseek.abstain ? out.notes.filter(n => !n.startsWith("MasriSeek:")) : out.notes;  // the sonar card says it
+  $("notices").innerHTML = abstain(out) + notes.map(n => `<p class="notice">${esc(n)}</p>`).join("");
   $("race").innerHTML = race(out);
   for (const side of ["b2", "masriseek"]) {
     const s = out.sides[side], col = $(`col-${side}`), list = col.querySelector(".list");
@@ -230,7 +246,7 @@ async function run(e) {
     [...list.children].forEach((el, k) => {
       const r = s.results[k];
       if (!r) return;
-      tracks.set(el, { index, cid: r.clip_id, span: r.span_s, start: r.start_s, duration: 1 });
+      tracks.set(el, { index, cid: r.clip_id, span: r.span_s, start: r.start_s, duration: 1, question: r.question });
       loadWave(el).catch(() => {});
     });
   }
@@ -241,13 +257,6 @@ async function run(e) {
 }
 
 // ---------- why drawer ----------
-function flip(edit, k) {
-  const [said, heard] = edit.split("→");
-  const cap = said === "∅" ? `${heard} added` : heard === "∅" ? `${said} dropped` : `${said} heard as ${heard}`;
-  return `<div class="morph"><div class="flip"><div style="animation-delay:${300 + k * 180}ms">
-    <span class="said" lang="ar">${esc(said === "∅" ? "·" : said)}</span><span class="heard" lang="ar">${esc(heard === "∅" ? "·" : heard)}</span>
-    </div></div><small>${esc(cap)}</small></div>`;
-}
 
 async function why(el) {
   const t = tracks.get(el);
@@ -257,7 +266,7 @@ async function why(el) {
   try { w = await api(`/api/why/${t.index}/${encodeURIComponent(t.cid)}?q=${encodeURIComponent(lastQuery)}`); }
   catch (err) { $("why-body").innerHTML = `<p class="empty">Could not load the explanation: ${esc(err.message)}</p>`; return; }
   const hyps = Array.from({ length: Math.min(w.n_hyps, 10) }, (_, i) => `<i class="${i + 1 === w.hyp_rank ? "hit" : ""}">${i + 1}</i>`).join("");
-  const edits = w.edits.length ? `<div class="morphs">${[...w.edits].reverse().slice(0, 12).map(flip).join("")}</div>`
+  const edits = w.edits.length ? `<div class="morphs">${w.edits.slice(0, 12).map((e, k) => morph(e, k)).join("")}</div>`
     : `<p>Whisper wrote this phrase letter for letter, so no rewrites were needed.</p>`;
   let check = `<p>This search was not checked against the audio, so the text match alone ranks it.</p>`;
   if (w.delta !== null && w.delta !== undefined) {
@@ -303,7 +312,6 @@ document.addEventListener("keydown", e => {
   if (e.key === "Escape") { openDrawer(false); return; }
   if (typing(e) || e.metaKey || e.ctrlKey || e.altKey) return;
   if (e.key === "/") { e.preventDefault(); $("q").focus(); $("q").select(); }
-  else if (e.key === "t" || e.key === "T") toggleTheme();
   else if (/^[1-5]$/.test(e.key)) { const el = $("col-masriseek").querySelectorAll(".trk")[Number(e.key) - 1]; if (el) play(el); }
   else if (e.key === " " && current) { e.preventDefault(); play(current); }
 });
@@ -329,7 +337,7 @@ async function init() {
   $("scrim").addEventListener("click", () => openDrawer(false));
   $("why-close").addEventListener("click", () => openDrawer(false));
   $("hint").innerHTML = `${icon("keyboard")}<span><kbd>/</kbd> search</span><span><kbd>1</kbd>–<kbd>5</kbd> play a MasriSeek result</span>
-    <span><kbd>Space</kbd> pause</span><span><kbd>T</kbd> stage theme</span><span><kbd>Esc</kbd> close</span>`;
+    <span><kbd>Space</kbd> pause</span><span><kbd>T</kbd> stage theme</span><span><kbd>P</kbd> presenter mode</span><span><kbd>Ctrl K</kbd> jump to</span><span><kbd>Esc</kbd> close</span>`;
   config = await api("/api/config");
   $("index").innerHTML = config.indexes.map(i => `<option value="${i.name}">${i.name}, ${i.clips.toLocaleString()} recordings</option>`).join("");
   const params = new URLSearchParams(location.search);
@@ -343,6 +351,93 @@ async function init() {
   $("form").addEventListener("submit", run);
   $("only-q").addEventListener("change", () => $("q").value.trim() && run());
   if (params.get("q")) { $("q").value = params.get("q"); run(); }
+  if (params.get("present")) present(true);
 }
+
+// ---------- presenter mode: the talk as keyboard scenes (works with a slide clicker: PageDown / PageUp) ----------
+const wait = ms => new Promise(r => setTimeout(r, ms));
+let scenes = [], scene = -1, presenting = false;
+
+async function typeIn(text) {
+  openDrawer(false);
+  const q = $("q");
+  q.value = ""; q.focus();
+  for (const ch of text) { q.value += ch; await wait(70); }
+  await wait(250);
+  await run();
+}
+
+function centre(el) { el?.scrollIntoView({ behavior: "smooth", block: "center" }); }
+
+function buildScenes() {
+  const ix = config.indexes.find(i => i.name === $("index").value) || config.indexes[0];
+  const show = ix.showcase?.[0]?.text, sc = ix.scenes || {};
+  const first = () => $("col-masriseek").querySelector(".trk");
+  scenes = [
+    show && { title: "A phrase Whisper mishears", run: async () => { $("only-q").checked = false; window.scrollTo({ top: 0, behavior: "smooth" }); await typeIn(show); } },
+    show && { title: "Where each system finds the first correct recording", run: async () => {
+      const r = document.querySelector(".race");
+      centre(r);
+      r?.querySelectorAll(".dot").forEach(d => { d.style.transition = "none"; d.style.left = `${lanePos(null)}%`; });
+      await wait(500);
+      r?.querySelectorAll(".dot").forEach(d => { d.style.transition = ""; d.style.left = `${d.dataset.to}%`; });
+    } },
+    show && { title: "MasriSeek plays the recording from the match", run: async () => { centre(first()); await wait(500); if (first()) play(first(), tracks.get(first()).start); } },
+    show && { title: "Why MasriSeek found it", run: async () => { player.pause(); if (first()) why(first()); } },
+    sc.question && { title: "Said as a question: watch the pitch rise", run: async () => {
+      player.pause(); $("only-q").checked = true; await typeIn(sc.question);
+      const el = [...$("col-masriseek").querySelectorAll(".trk")].find(t => tracks.get(t)?.question);
+      if (!el) return;
+      centre(el); await wait(1200);       // the pitch line loads after the waveform
+      play(el, Math.max(0, (tracks.get(el).rise?.t0 ?? 1.5) - 1.5));
+    } },
+    sc.absent && { title: "A phrase that is not in the recordings", run: async () => { player.pause(); $("only-q").checked = false; window.scrollTo({ top: 0, behavior: "smooth" }); await typeIn(sc.absent); centre(document.querySelector(".abstain")); } },
+  ].filter(Boolean);
+}
+
+function hud() {
+  let el = $("hud");
+  if (!el) {
+    el = document.createElement("div");
+    el.id = "hud"; el.className = "hud";
+    el.innerHTML = `<button type="button" data-d="-1" aria-label="Previous scene"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="m15 6-6 6 6 6"/></svg></button>
+      <span class="hud-n"></span><span class="hud-title"></span>
+      <button type="button" data-d="1" aria-label="Next scene"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="m9 6 6 6-6 6"/></svg></button>
+      <button type="button" data-x aria-label="Leave presenter mode">${icon("close")}</button>`;
+    document.body.append(el);
+    el.addEventListener("click", e => {
+      const b = e.target.closest("button");
+      if (!b) return;
+      if (b.dataset.x !== undefined) present(false); else step(Number(b.dataset.d));
+    });
+  }
+  el.querySelector(".hud-n").textContent = scene < 0 ? "Ready" : `${scene + 1} of ${scenes.length}`;
+  el.querySelector(".hud-title").textContent = scene < 0 ? "Press the right arrow to start" : scenes[scene].title;
+  el.classList.toggle("open", presenting);
+}
+
+async function step(d) {
+  const next = Math.max(0, Math.min(scenes.length - 1, scene + d));
+  if (next === scene && scene >= 0) return;
+  scene = next; hud();
+  await scenes[scene].run();
+}
+
+function present(on) {
+  presenting = on;
+  document.body.classList.toggle("presenting", on);
+  if (on) { buildScenes(); scene = -1; }
+  hud();
+}
+
+document.addEventListener("keydown", e => {
+  if (!presenting) {
+    if ((e.key === "p" || e.key === "P") && !typing(e) && !e.ctrlKey && !e.metaKey) present(true);
+    return;
+  }
+  if (["ArrowRight", "PageDown"].includes(e.key) || (e.key === "Enter" && !typing(e))) { e.preventDefault(); step(1); }
+  else if (["ArrowLeft", "PageUp"].includes(e.key)) { e.preventDefault(); step(e.key === "PageUp" || e.key === "ArrowLeft" ? -1 : 0); }
+  else if (e.key === "Escape" && !$("drawer").classList.contains("open")) present(false);
+}, true);
 
 init();

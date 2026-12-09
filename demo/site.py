@@ -9,6 +9,7 @@ binds 127.0.0.1: Casablanca audio and transcripts (CC BY-NC-ND) must not leave t
 """
 import argparse
 import io
+import json
 import re
 import sys
 import threading
@@ -31,6 +32,10 @@ STATIC = ROOT / "demo" / "static"
 LOCK = threading.Lock()   # one search at a time: the engine and the aligner cache are shared state
 DEMOS: dict[str, Demo] = {}
 SHOWCASE: dict[str, list] = {}   # per index: labelled queries where keyword search misses (Demo.showcase)
+SCENES: dict[str, dict] = {}     # per index: queries for presenter mode (an abstaining phrase, a question clip)
+DIALECTS = [("eg", "Egypt", "مصر"), ("ma", "Morocco", "المغرب"), ("dz", "Algeria", "الجزائر"),
+            ("jo", "Jordan", "الأردن"), ("mr", "Mauritania", "موريتانيا"), ("ps", "Palestine", "فلسطين"),
+            ("ae", "UAE", "الإمارات"), ("ye", "Yemen", "اليمن")]
 
 app = FastAPI(title="MasriSeek", docs_url=None, redoc_url=None)
 
@@ -61,7 +66,8 @@ def plain(note: str) -> str:
 def config():
     first = next(iter(DEMOS.values()))
     t = first.trust
-    return {"indexes": [{"name": k, "clips": len(d.idx), "showcase": SHOWCASE.get(k, [])} for k, d in DEMOS.items()],
+    return {"indexes": [{"name": k, "clips": len(d.idx), "showcase": SHOWCASE.get(k, []), "scenes": SCENES.get(k, {})}
+                        for k, d in DEMOS.items()],
             "n": N, "tau": t.tau if t else {}, "tau_abs": t.tau_abs if t else {}, "examples": examples()}
 
 
@@ -91,6 +97,57 @@ def why(index: str, cid: str, q: str):
     d = demo_of(index)
     with LOCK:
         return d.why(clip_of(d, cid), d.eng.search(q))
+
+
+@app.get("/api/trace/{index}/{cid}")
+def trace(index: str, cid: str, q: str):
+    d = demo_of(index)
+    with LOCK:
+        return d.trace(clip_of(d, cid), d.eng.search(q))
+
+
+def _lines(*parts) -> int | None:
+    f = ROOT.joinpath(*parts)
+    return sum(1 for line in open(f, encoding="utf-8") if line.strip()) if f.exists() else None
+
+
+@app.get("/api/dialects")
+def dialects():
+    """Counts per Casablanca dialect (clip lists, query count, decoded N-best) and the S1 dialect matrix once
+    22_dialect_matrix.py has scored it. Numbers only: no clip, query or transcript text."""
+    out = []
+    for code, name, ar in DIALECTS:
+        out.append({"code": code, "name": name, "ar": ar,
+                    "clips": {s: _lines("data", "splits", f"{code}_{s}.txt") for s in ("train", "dev", "test")},
+                    "test_queries": _lines("data", "queries", f"{code}_test.jsonl"),
+                    "decoded": _lines("cache", "nbest", f"casablanca_{code}.jsonl")})
+    f = ROOT / "results" / "v2" / "dialect_matrix.json"
+    v1 = {}
+    g = ROOT / "results" / "tables" / "eg_test.per_query.json"
+    if g.exists():                      # the frozen v1 run already scored the Egyptian and Moroccan models on eg_test
+        rr = json.loads(g.read_text())
+        v1 = {f"{m}->eg": sum(rr[k].values()) / len(rr[k]) for m, k in (("eg", "S1__q3_eg"), ("ma", "S1__q3_ma")) if rr.get(k)}
+    return {"dialects": out, "matrix": json.loads(f.read_text()) if f.exists() else None, "v1": v1}
+
+
+@app.get("/api/results")
+def results():
+    """Headline numbers of the frozen v1 run (results/tables): MRR@10 per system and the primary test. Numbers
+    only. The v2 final run adds its own after 28_claims.py."""
+    systems = ["B0", "B1-5b", "B2-5b", "S1", "S2", "O1"]
+    out = {}
+    for split in ("eg_test", "mgb3_test", "eg_dev"):
+        f = ROOT / "results" / "tables" / f"{split}.per_query.json"
+        if not f.exists():
+            continue
+        rr = json.loads(f.read_text())
+        row = {"n": len(rr.get("S2", {})), "mrr": {k: sum(rr[k].values()) / len(rr[k]) for k in systems if rr.get(k)}}
+        g = f.with_name(f"{split}.significance.json")
+        if g.exists():
+            sig = json.loads(g.read_text())
+            row["primary"] = {**sig.get("primary", {}), **{k: sig.get("primary_ci", {}).get(k) for k in ("ci_low", "ci_high")}}
+        out[split] = row
+    return out
 
 
 @lru_cache(maxsize=256)
@@ -138,6 +195,29 @@ def live_showcase(d: Demo, n: int = 8) -> list[dict]:
     return keep
 
 
+def scenes(d: Demo, split: str) -> dict:
+    """Presenter mode: a phrase that is not in the set and makes MasriSeek abstain, and a labelled phrase whose
+    MasriSeek top 3 holds a clip said as a question."""
+    from common import queries
+    out = {}
+    try:
+        absent = queries(split.replace("_", "_absent_", 1))
+    except (OSError, SystemExit):
+        absent = []
+    for q in absent[:60]:
+        if d.search(q["text"])["sides"]["masriseek"]["abstain"]:
+            out["absent"] = q["text"]
+            break
+    first = SHOWCASE[split][0]["text"] if SHOWCASE.get(split) else None
+    labelled = [q["text"] for q in SHOWCASE.get(split, [])] + [q["text"] for q in d.showcase(n=60)]
+    for text in (t for t in labelled if t != first):
+        hits = d.search(text)["sides"]["masriseek"]["hits"][:3]
+        if d.quest and any(d.quest.is_question(h.clip_id) for h in hits):
+            out["question"] = text
+            break
+    return out
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--index", nargs="+", default=["eg_dev"], help="splits to load, e.g. eg_dev eg_test")
@@ -148,6 +228,8 @@ def main():
         print(f"loading {split} ...", flush=True)
         DEMOS[split] = Demo(split, a.model, cached=True, v2=True)
         SHOWCASE[split] = live_showcase(DEMOS[split])
+        SCENES[split] = scenes(DEMOS[split], split)
+        print(f"  showcase {len(SHOWCASE[split])}, scenes {sorted(SCENES[split])}", flush=True)
     app.mount("/", StaticFiles(directory=STATIC, html=True), name="static")
     print(f"MasriSeek: http://{HOST}:{a.port}", flush=True)
     uvicorn.run(app, host=HOST, port=a.port, log_level="warning")

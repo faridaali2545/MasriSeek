@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Evidence | MasriSeek</title>
+<link rel="icon" href="data:,">
+<script>document.documentElement.dataset.theme = localStorage.getItem("theme") || "light";</script>
+<link rel="stylesheet" href="/css/site.css">
+</head>
+<body>
+<main class="evidence">
+  <h1 class="how-title">Does it work on recordings it never saw?</h1>
+  <p class="how-lead">The scores come from test sets that were locked away before the system was tuned.</p>
+
+  <section class="ev-block">
+    <h2 class="ev-h">Egyptian Arabic, held-out test sets</h2>
+    <p class="ev-sub">Mean reciprocal rank at 10: 1.0 means the first result is always correct. Frozen v1 run.</p>
+    <div class="bars" id="bars"></div>
+    <p class="ev-note" id="primary"></p>
+  </section>
+
+  <section class="ev-block">
+    <h2 class="ev-h">Eight Arabic dialects</h2>
+    <p class="ev-sub">One error model per dialect, trained the same way as the Egyptian one. Pick a country.</p>
+    <div class="map-wrap">
+      <div class="tilemap" id="tilemap" role="list"></div>
+      <aside class="map-card" id="map-card" aria-live="polite"></aside>
+    </div>
+    <div id="matrix"></div>
+  </section>
+</main>
+<script type="module" src="/js/results.js"></script>
+</body>
+</html>
