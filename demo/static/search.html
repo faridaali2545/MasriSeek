@@ -3,30 +3,56 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Search · MasriSeek</title>
+<title>Search | MasriSeek</title>
 <link rel="icon" href="data:,">
+<script>document.documentElement.dataset.theme = localStorage.getItem("theme") || "light";</script>
 <link rel="stylesheet" href="/css/site.css">
 </head>
 <body>
 <main>
-  <h1>Search</h1>
-  <p class="lead">Keyword search and MasriSeek on the same recordings, five results each.</p>
-  <form class="query-bar" id="form">
-    <input type="search" id="q" lang="ar" dir="rtl" placeholder="مثلاً: مصاريف الجامعة" aria-label="Query" autocomplete="off">
-    <select id="index" aria-label="Index"></select>
-    <button class="button" type="submit">Search</button>
-    <div class="query-extra">
-      <span id="chips"></span>
-      <label class="toggle"><input type="checkbox" id="only-q"> only clips said as a question</label>
-    </div>
+  <h1 class="hero-ar" lang="ar">دوّر على الكلام، حتى لو Whisper سمعه غلط</h1>
+  <p class="hero-en">Type a phrase in Egyptian Arabic. Keyword search and MasriSeek look through the same recordings.</p>
+
+  <form class="searchbox" id="form" role="search">
+    <span class="eq" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>
+    <input type="search" id="q" lang="ar" dir="rtl" placeholder="مثلاً: مصاريف الجامعة" aria-label="Phrase to search for" autocomplete="off">
+    <button class="button" type="submit" id="go"></button>
   </form>
-  <p class="status" id="status" aria-live="polite"></p>
-  <div id="notices"></div>
-  <div class="columns">
-    <section class="column b2" id="col-b2"><h2>Keyword search (B2-5b)</h2><div class="list"></div></section>
-    <section class="column masriseek" id="col-masriseek"><h2>MasriSeek (S2)</h2><div class="list"></div></section>
+
+  <div class="controls">
+    <select class="select" id="index" aria-label="Recordings to search"></select>
+    <label class="switch"><input type="checkbox" id="only-q"> Only clips said as a question</label>
+    <span class="mode" id="mode" hidden></span>
   </div>
+
+  <div class="examples" id="examples"></div>
+
+  <section class="outcome" aria-live="polite">
+    <p class="status" id="status"></p>
+    <div id="notices"></div>
+    <div id="race"></div>
+  </section>
+
+  <div class="results" id="results" hidden>
+    <section class="col kw" id="col-b2">
+      <div class="col-head"><h2>Keyword search</h2><p>Matches the exact letters Whisper wrote</p></div>
+      <div class="list"></div>
+    </section>
+    <section class="col ms" id="col-masriseek">
+      <div class="col-head"><h2>MasriSeek</h2><p>Knows how Whisper mishears, then checks the audio</p></div>
+      <div class="list"></div>
+    </section>
+  </div>
+
+  <p class="hint" id="hint"></p>
 </main>
+
+<div class="scrim" id="scrim"></div>
+<aside class="drawer" id="drawer" aria-labelledby="why-title" aria-hidden="true">
+  <header><h2 id="why-title">Why this result</h2><button class="close" id="why-close" type="button" aria-label="Close"></button></header>
+  <div class="body" id="why-body"></div>
+</aside>
+
 <script type="module" src="/js/search.js"></script>
 </body>
 </html>

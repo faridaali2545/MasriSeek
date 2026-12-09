@@ -5,14 +5,15 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>MasriSeek</title>
 <link rel="icon" href="data:,">
+<script>document.documentElement.dataset.theme = localStorage.getItem("theme") || "light";</script>
 <link rel="stylesheet" href="/css/site.css">
 </head>
 <body>
 <main>
-  <h1>Find Egyptian Arabic speech, even when Whisper mishears it</h1>
-  <p class="lead">MasriSeek searches recordings by a typed phrase. It learns how Whisper mishears Egyptian Arabic,
-    checks each candidate against the audio, and says how sure it is.</p>
-  <a class="button" href="/search.html">Try a search</a>
+  <h1 class="hero-ar" lang="ar">دوّر على الكلام، حتى لو Whisper سمعه غلط</h1>
+  <p class="hero-en">MasriSeek searches Egyptian Arabic recordings by a typed phrase. It learns how Whisper mishears
+    Egyptian Arabic, checks each candidate against the audio, and says how sure it is.</p>
+  <p style="text-align:right"><a class="button" href="/search.html">Try a search</a></p>
 </main>
 <script type="module">
   import { header } from "/js/nav.js";

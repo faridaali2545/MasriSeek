@@ -30,6 +30,7 @@ HOST = "127.0.0.1"
 STATIC = ROOT / "demo" / "static"
 LOCK = threading.Lock()   # one search at a time: the engine and the aligner cache are shared state
 DEMOS: dict[str, Demo] = {}
+SHOWCASE: dict[str, list] = {}   # per index: labelled queries where keyword search misses (Demo.showcase)
 
 app = FastAPI(title="MasriSeek", docs_url=None, redoc_url=None)
 
@@ -60,8 +61,8 @@ def plain(note: str) -> str:
 def config():
     first = next(iter(DEMOS.values()))
     t = first.trust
-    return {"indexes": [{"name": k, "clips": len(d.idx)} for k, d in DEMOS.items()], "n": N,
-            "tau": t.tau if t else {}, "tau_abs": t.tau_abs if t else {}, "examples": examples()}
+    return {"indexes": [{"name": k, "clips": len(d.idx), "showcase": SHOWCASE.get(k, [])} for k, d in DEMOS.items()],
+            "n": N, "tau": t.tau if t else {}, "tau_abs": t.tau_abs if t else {}, "examples": examples()}
 
 
 @app.post("/api/search")
@@ -70,13 +71,17 @@ def search(q: SearchIn):
     with LOCK:
         out = d.search(q.query, q.only_questions)
         res = out["res"]
+        truth = d.truth.get(res["query_norm"])          # labelled query of this split: show the ground truth
         sides = {}
         for side in ("b2", "masriseek"):
             s = out["sides"][side]
-            sides[side] = {"abstain": s["abstain"], "top_p": s["top_p"],
-                           "results": [d.result(side, h, s["probs"], k == 0 and not q.only_questions)
-                                       for k, h in enumerate(s["hits"])]}
+            results = [d.result(side, h, s["probs"], k == 0 and not q.only_questions) for k, h in enumerate(s["hits"])]
+            for r in results:
+                r["relevant"] = (r["clip_id"] in truth) if truth is not None else None
+            sides[side] = {"abstain": s["abstain"], "top_p": s["top_p"], "results": results,
+                           "first_correct": d.first_correct(res, side, truth) if truth else None}
     return {"query_norm": res["query_norm"], "mode": res["mode"], "verified": res["verified"],
+            "labelled": truth is not None, "n_relevant": len(truth) if truth else 0,
             "ms": {"b2": res["ms_b2"], "masriseek": res["ms_masriseek"]},
             "notes": [plain(n) for n in out["notes"]], "sides": sides}
 
@@ -120,6 +125,19 @@ def f0(index: str, cid: str):
     return {"t": t, "hz": hz}
 
 
+def live_showcase(d: Demo, n: int = 8) -> list[dict]:
+    """Demo.showcase, kept only where this build still ranks a relevant clip first and does not abstain."""
+    keep = []
+    for q in d.showcase(n=40):
+        out = d.search(q["text"])
+        truth = d.truth.get(out["res"]["query_norm"])
+        if truth and not out["sides"]["masriseek"]["abstain"] and d.first_correct(out["res"], "masriseek", truth) == 1:
+            keep.append(q)
+        if len(keep) == n:
+            break
+    return keep
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--index", nargs="+", default=["eg_dev"], help="splits to load, e.g. eg_dev eg_test")
@@ -129,6 +147,7 @@ def main():
     for split in a.index:
         print(f"loading {split} ...", flush=True)
         DEMOS[split] = Demo(split, a.model, cached=True, v2=True)
+        SHOWCASE[split] = live_showcase(DEMOS[split])
     app.mount("/", StaticFiles(directory=STATIC, html=True), name="static")
     print(f"MasriSeek: http://{HOST}:{a.port}", flush=True)
     uvicorn.run(app, host=HOST, port=a.port, log_level="warning")

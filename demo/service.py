@@ -171,6 +171,35 @@ class Demo:
         self.play = Playback(split) if (align or v2) else None
         self.trust = Trust() if v2 else None
         self.quest = Questions(corpus_of(split)) if v2 else None
+        self.truth = self._truth(split)
+
+    @staticmethod
+    def _truth(split: str) -> dict[str, set[str]]:
+        """Relevant clips of the split's own labelled queries, by normalized query text (empty if none)."""
+        from common import queries
+        from masriseek.normalize import normalize
+        try:
+            return {normalize(q["text"]): set(q["relevant"]) for q in queries(split)}
+        except (OSError, SystemExit):
+            return {}
+
+    def showcase(self, n: int = 8) -> list[dict]:
+        """Labelled queries of this split where keyword search misses and MasriSeek ranks a relevant clip first
+        (results/tables/<split>.per_query.json, reciprocal ranks of the v1 run). Picked by that rule, so
+        they show the kind of query MasriSeek fixes, not its average: the Evidence page carries the averages."""
+        from common import queries
+        f = p("results", "tables", f"{self.split}.per_query.json")
+        if not f.exists():
+            return []
+        rr = json.loads(f.read_text())
+        s2, b2 = rr.get("S2", {}), rr.get("B2-5b", {})
+        text = {q["qid"]: q["text"] for q in queries(self.split)}
+        picks = sorted((b2.get(q, 0.0), q) for q, v in s2.items() if v == 1.0 and b2.get(q, 0.0) <= 1 / 3 and q in text)
+        return [{"qid": q, "text": text[q], "keyword_rr": b} for b, q in picks[:n]]
+
+    def first_correct(self, res: dict, side: str, relevant: set[str]) -> int | None:
+        """Rank of the first relevant clip in a side's top 20 (None: not in the top 20)."""
+        return next((k for k, (cid, _) in enumerate(res[f"{side}_top"], 1) if cid in relevant), None)
 
     def audio(self, cid: str):
         return self.src.get(self.m[cid])
