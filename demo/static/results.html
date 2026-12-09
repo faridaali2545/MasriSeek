@@ -21,6 +21,50 @@
   </section>
 
   <section class="ev-block">
+    <h2 class="ev-h">The registered claims <span class="tag test">Untouched test sets</span></h2>
+    <p class="ev-sub">Written down and frozen on 10 December, before any of these test sets was scored. Holm correction within each family.</p>
+    <div id="claims"></div>
+  </section>
+
+  <div class="dev-switch" role="tablist" aria-label="Development set">
+    <span>Development numbers from</span>
+    <button type="button" role="tab" data-split="eg_dev" aria-selected="true">Casablanca Egypt dev</button>
+    <button type="button" role="tab" data-split="mgb3_test" aria-selected="false">MGB-3 (v1 test, now development)</button>
+  </div>
+
+  <section class="ev-block">
+    <h2 class="ev-h">Can you trust the percentage? <span class="tag">Development</span></h2>
+    <p class="ev-sub">The probability model was fitted on these sets, so the numbers are in-sample. The test versions come with the final run.</p>
+    <div class="stat-row" id="trust-stats"></div>
+    <div class="chart-row"><div id="risk"></div><div id="cllr"></div></div>
+  </section>
+
+  <section class="ev-block">
+    <h2 class="ev-h">Finding every mention <span class="tag">Development</span></h2>
+    <p class="ev-sub">Term-weighted value, the keyword-spotting score: 1 finds every mention with no false alarms. A higher β punishes false alarms more.</p>
+    <div id="atwv"></div>
+  </section>
+
+  <section class="ev-block">
+    <h2 class="ev-h">Where it helps and where it does not <span class="tag">Development</span></h2>
+    <p class="ev-sub">MasriSeek minus keyword search, MRR@10, with 95% intervals over recordings. Right of the line: MasriSeek is better.</p>
+    <div id="forest"></div>
+  </section>
+
+  <section class="ev-block two">
+    <div>
+      <h2 class="ev-h">Bigger archives <span class="tag">Development</span></h2>
+      <p class="ev-sub">The MGB-3 phrases searched in archives padded with unrelated recordings, three random draws each.</p>
+      <div id="scale"></div>
+    </div>
+    <div>
+      <h2 class="ev-h">A third stage we tested and dropped <span class="tag">Development</span></h2>
+      <p class="ev-sub">We set the bar in advance: a re-ranking stage had to add at least 0.01 MRR@10 on Egypt dev to be registered.</p>
+      <div id="s3"></div>
+    </div>
+  </section>
+
+  <section class="ev-block">
     <h2 class="ev-h">Eight Arabic dialects</h2>
     <p class="ev-sub">One error model per dialect, trained the same way as the Egyptian one. Pick a country.</p>
     <div class="map-wrap">

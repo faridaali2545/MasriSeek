@@ -6,8 +6,8 @@ const PAGES = [
   { href: "/search.html", label: "Search", ready: true },
   { href: "/how.html", label: "How it works", ready: true },
   { href: "/results.html", label: "Evidence", ready: true },
-  { href: "/questions.html", label: "Questions", ready: false },
-  { href: "/about.html", label: "About", ready: false },
+  { href: "/questions.html", label: "Questions", ready: true },
+  { href: "/about.html", label: "About", ready: true },
 ];
 
 // the mark: five bars of a waveform, the middle one is the moment MasriSeek finds

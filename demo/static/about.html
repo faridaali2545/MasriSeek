@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>About | MasriSeek</title>
+<link rel="icon" href="data:,">
+<script>document.documentElement.dataset.theme = localStorage.getItem("theme") || "light";</script>
+<link rel="stylesheet" href="/css/site.css">
+</head>
+<body>
+<main class="about">
+  <h1 class="how-title">About this project</h1>
+  <p class="how-lead">MasriSeek is the course project of four students in DSAI 456, Speech Recognition, Fall 2026.</p>
+
+  <div class="about-grid">
+    <section class="about-block">
+      <h2 class="ev-h">Team</h2>
+      <ul class="team">
+        <li><b>Ahmed Moatasem</b></li><li><b>Omar Zayed</b></li><li><b>Farida Ali</b></li><li><b>Malak Khaled</b></li>
+      </ul>
+    </section>
+
+    <section class="about-block">
+      <h2 class="ev-h">Reproduce it</h2>
+      <ol class="steps-list">
+        <li>Clone <a href="https://github.com/faridaali2545/MasriSeek">github.com/faridaali2545/MasriSeek</a>. The tag <code>spec-v1</code> freezes the first design,
+          <code>final-run</code> is the commit the v1 test ran from, and <code>spec-v2</code> freezes the second.</li>
+        <li>Each phase has a notebook in <code>notebooks/</code> that runs its scripts and keeps the outputs.</li>
+        <li>The caches (Whisper guesses, audio checks, pitch features) live in a private Hugging Face dataset, because the audio licence forbids sharing them.</li>
+        <li>This site: <code>pip install -r requirements-demo.txt</code>, then <code>python demo/site.py</code>, then open 127.0.0.1:8000.</li>
+      </ol>
+    </section>
+
+    <section class="about-block">
+      <h2 class="ev-h">Data and licences</h2>
+      <dl class="licences">
+        <dt>Casablanca, Egypt and seven more dialects</dt><dd>CC BY-NC-ND 4.0. Audio and transcripts stay on the team's laptops; this site only serves them to 127.0.0.1.</dd>
+        <dt>MGB-3 Egyptian broadcast</dt><dd>Handled under the same rules as Casablanca.</dd>
+        <dt>Whisper large-v3</dt><dd>OpenAI, MIT licence. Run with beam 5 and five returned guesses.</dd>
+        <dt>Fonts</dt><dd>Alexandria and Readex Pro, SIL Open Font License, stored in the repository.</dd>
+      </dl>
+    </section>
+
+    <section class="about-block">
+      <h2 class="ev-h">Limits</h2>
+      <ul class="limits">
+        <li>Whisper gets almost half the words wrong on this speech (46.6% WER on the Egypt test set), so a phrase it never wrote anywhere close cannot be found.</li>
+        <li>The audio check needs a GPU. On this laptop it runs from cached scores, so a phrase typed live gets the letter-swap stage and no percentage; the page says so.</li>
+        <li>Development numbers are in-sample: the probability model was fitted on those sets. Only the test sets judge the claims.</li>
+        <li>Test sets hold 200 to 500 phrases each, so small differences carry wide intervals.</li>
+        <li>The example phrases under the search box were picked because keyword search misses them. They show what MasriSeek fixes, not how often.</li>
+        <li>The v1 primary test was significant (+0.028) but missed its registered +0.05 target.</li>
+      </ul>
+    </section>
+  </div>
+</main>
+<script type="module">
+  import { header } from "/js/nav.js";
+  header();
+</script>
+</body>
+</html>

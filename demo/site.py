@@ -150,6 +150,62 @@ def results():
     return out
 
 
+# results files the pages may read (development now, test after the final run); text never leaves the server
+RESULTS = {"calibration_dev", "detect_eg_dev", "detect_mgb3_test", "covariates_eg_dev", "covariates_mgb3_test",
+           "question_eg_qdev", "question_ma_qdev", "s3_eg_dev", "scale_mgb3_test", "dialect_matrix", "claims",
+           "detect_mgb3u_test", "detect_ma_test", "covariates_mgb3u_test", "scale_mgb3u_test",
+           "question_eg_test", "question_ma_test", "audit_mgb3u_test"}
+TEXT_KEYS = re.compile(r"(^|_)(text|query|queries_text|hyp|hyps|ref|refs|transcript|raw|spliced)($|_)")
+
+
+def numbers_only(x, texty: bool = False):
+    """Numbers stay. A string survives only if short and not under a text-like key (at any depth); per-query
+    tables keyed by query id are dropped. So no transcript, hypothesis or query text can reach the browser."""
+    if isinstance(x, dict):
+        return {k: numbers_only(v, texty or bool(TEXT_KEYS.search(k))) for k, v in x.items() if "per_query" not in k}
+    if isinstance(x, list):
+        return [numbers_only(v, texty) for v in x if not isinstance(v, str) or (len(v) < 40 and not texty)]
+    if isinstance(x, str) and (len(x) >= 40 or texty):
+        return None
+    return x
+
+
+@app.get("/api/results/{name}")
+def result_file(name: str):
+    if name not in RESULTS:
+        raise HTTPException(404, "not a published results file")
+    f = ROOT / "results" / "v2" / f"{name}.json"
+    if not f.exists():
+        return {"missing": True}
+    return numbers_only(json.loads(f.read_text()))
+
+
+@app.get("/api/question_examples/{index}")
+def question_examples(index: str):
+    """Three labelled clips of the index for the Questions page: two questions with no question word that the
+    detector catches, and one statement. Transcripts go to the local page only."""
+    d = demo_of(index)
+    if not d.quest:
+        return []
+    picks = {"unmarked": [], "S": []}
+    for c in d.idx:
+        r = d.quest.rows.get(c.clip_id)
+        pr = d.quest.prob(c.clip_id)
+        if not r or pr is None or not (2.0 <= r.get("duration", 0) <= 6.0):
+            continue
+        if r.get("label") == "Q" and r.get("qtype") == "unmarked" and pr >= d.quest.model["threshold"]:
+            picks["unmarked"].append((pr, c))
+        elif r.get("label") == "S" and pr < d.quest.model["threshold"] / 2:
+            picks["S"].append((-pr, c))
+    out = []
+    for kind, n in (("unmarked", 2), ("S", 1)):
+        for score, c in sorted(picks[kind], key=lambda t: -t[0])[:n]:
+            out.append({"clip_id": c.clip_id, "kind": "question" if kind == "unmarked" else "statement",
+                        "prob": round(abs(score), 3), "line": (c.raws[0] if c.raws else c.hyps[0]),
+                        "slope_500": d.quest.rows[c.clip_id].get("st_slope_500")})
+    return out
+
+
 @lru_cache(maxsize=256)
 def _wav(index: str, cid: str) -> bytes:
     buf = io.BytesIO()

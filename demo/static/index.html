@@ -9,15 +9,33 @@
 <link rel="stylesheet" href="/css/site.css">
 </head>
 <body>
-<main>
+<main class="home">
   <h1 class="hero-ar" lang="ar">دوّر على الكلام، حتى لو Whisper سمعه غلط</h1>
-  <p class="hero-en">MasriSeek searches Egyptian Arabic recordings by a typed phrase. It learns how Whisper mishears
-    Egyptian Arabic, checks each candidate against the audio, and says how sure it is.</p>
-  <p style="text-align:right"><a class="button" href="/search.html">Try a search</a></p>
+  <p class="hero-en">MasriSeek searches Egyptian Arabic recordings by a typed phrase. It learns how Whisper mishears Egyptian Arabic,
+    checks each candidate against the audio, and says how sure it is.</p>
+
+  <form class="searchbox" id="home-form" role="search" action="/search.html">
+    <span class="eq" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>
+    <input type="search" name="q" lang="ar" dir="rtl" placeholder="مثلاً: مصاريف الجامعة" aria-label="Phrase to search for" autocomplete="off">
+    <button class="button" type="submit" id="home-go">Search</button>
+  </form>
+
+  <section class="mishear" id="mishear" hidden>
+    <div class="mh-lines">
+      <p class="mh-label">You type</p>
+      <p class="mh-typed" id="mh-typed" lang="ar" dir="rtl"></p>
+      <p class="mh-label">Whisper wrote</p>
+      <div class="mh-heard" id="mh-heard" lang="ar"></div>
+    </div>
+    <div class="mh-side">
+      <div class="morphs" id="mh-swaps"></div>
+      <div class="mh-outcome" id="mh-outcome"></div>
+      <a class="button ghost" href="/how.html">See it step by step</a>
+    </div>
+  </section>
+
+  <section class="proof" id="proof"></section>
 </main>
-<script type="module">
-  import { header } from "/js/nav.js";
-  header();
-</script>
+<script type="module" src="/js/home.js"></script>
 </body>
 </html>
