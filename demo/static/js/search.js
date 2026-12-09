@@ -1,8 +1,8 @@
 // Search page: one query, keyword search and MasriSeek on the same recordings.
 // Each MasriSeek result is an audio track: waveform with the matched span, the pitch line, a confidence ring.
-import { api, esc, header } from "/js/nav.js";
-import { icon } from "/js/icons.js";
-import { morph } from "/js/morph.js";
+import { api, esc, header } from "./nav.js";
+import { icon } from "./icons.js";
+import { morph } from "./morph.js";
 
 header();
 const $ = id => document.getElementById(id);

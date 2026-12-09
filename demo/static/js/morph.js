@@ -1,6 +1,6 @@
 // One learned rewrite as a tile: a swapped letter flips from what was said to what Whisper wrote,
 // a dropped letter fades and is struck through, an added letter appears with a plus.
-import { esc } from "/js/nav.js";
+import { esc } from "./nav.js";
 
 export function morph(edit, k, base = 300) {
   const [said, heard] = edit.split("→");

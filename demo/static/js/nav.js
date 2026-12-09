@@ -1,13 +1,16 @@
 // Site header shared by every page. A page that is not built yet shows as a grey label, not a link.
-import { icon } from "/js/icons.js";
+import { icon } from "./icons.js";
+
+// public build (demo/site.py --export): numbers only, read from data/*.json, no Search page
+export const PUBLIC = !!document.querySelector('meta[name="masriseek-build"][content="public"]');
 
 const PAGES = [
-  { href: "/", label: "Home", ready: true },
-  { href: "/search.html", label: "Search", ready: true },
-  { href: "/how.html", label: "How it works", ready: true },
-  { href: "/results.html", label: "Evidence", ready: true },
-  { href: "/questions.html", label: "Questions", ready: true },
-  { href: "/about.html", label: "About", ready: true },
+  { href: "index.html", label: "Home", ready: true },
+  { href: "search.html", label: "Search", ready: true },
+  { href: "how.html", label: "How it works", ready: true },
+  { href: "results.html", label: "Evidence", ready: true },
+  { href: "questions.html", label: "Questions", ready: true },
+  { href: "about.html", label: "About", ready: true },
 ];
 
 // the mark: five bars of a waveform, the middle one is the moment MasriSeek finds
@@ -27,14 +30,18 @@ export function toggleTheme() {
   setTheme(document.documentElement.dataset.theme === "stage" ? "light" : "stage");
 }
 
+function pages() {
+  return PUBLIC ? PAGES.filter(p => p.href !== "search.html") : PAGES;
+}
+
 export function header() {
-  const here = location.pathname === "/index.html" ? "/" : location.pathname;
-  const items = PAGES.map(p => p.ready
+  const here = location.pathname.split("/").pop() || "index.html";
+  const items = pages().map(p => p.ready
     ? `<li><a href="${p.href}"${p.href === here ? ' aria-current="page"' : ""}>${p.label}</a></li>`
     : `<li><span class="soon" title="Coming in the next build">${p.label}</span></li>`).join("");
   const el = document.createElement("header");
   el.className = "site-header";
-  el.innerHTML = `<div class="inner"><a class="brand" href="/">${MARK}MasriSeek</a>
+  el.innerHTML = `<div class="inner"><a class="brand" href="index.html">${MARK}MasriSeek</a>
     <nav aria-label="Site"><ul class="nav">${items}</ul></nav>
     <button class="palette-btn" type="button" title="Jump to a page, an example or an action">${icon("search")}<kbd>Ctrl K</kbd></button>
     <button class="theme-toggle" type="button" title="Switch theme (T)"></button></div>`;
@@ -50,6 +57,12 @@ export function header() {
 }
 
 export async function api(path, body) {
+  if (PUBLIC) {                      // the export wrote each allowed endpoint as one file; anything else is not public
+    if (body !== undefined) throw new Error("not available in the public build");
+    const r = await fetch(`data/${path.split("?")[0].replace(/^\/api\//, "").replaceAll("/", "_")}.json`);
+    if (!r.ok) throw new Error("not available in the public build");
+    return r.json();
+  }
   const r = await fetch(path, body === undefined ? {} :
     { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
   if (!r.ok) throw new Error(`${r.status} ${await r.text()}`);
@@ -65,9 +78,10 @@ let paletteItems = null, paletteSel = 0;
 
 async function items() {
   if (paletteItems) return paletteItems;
-  const out = PAGES.filter(p => p.ready).map(p => ({ kind: "Page", label: p.label, icon: "layers", run: () => location.href = p.href }));
+  const out = pages().filter(p => p.ready).map(p => ({ kind: "Page", label: p.label, icon: "layers", run: () => location.href = p.href }));
   out.push({ kind: "Action", label: "Switch light and stage theme", icon: "stage", run: toggleTheme });
-  out.push({ kind: "Action", label: "Start presenter mode", icon: "play", run: () => location.href = "/search.html?present=1" });
+  if (PUBLIC) return (paletteItems = out);
+  out.push({ kind: "Action", label: "Start presenter mode", icon: "play", run: () => location.href = "search.html?present=1" });
   try {
     const c = await api("/api/config");
     const ix = c.indexes[0];
@@ -77,7 +91,7 @@ async function items() {
   return (paletteItems = out);
 }
 
-function go(q) { location.href = `/search.html?q=${encodeURIComponent(q)}`; }
+function go(q) { location.href = `search.html?q=${encodeURIComponent(q)}`; }
 
 function paletteEl() {
   let el = document.querySelector(".palette");
@@ -85,7 +99,7 @@ function paletteEl() {
   el = document.createElement("div");
   el.className = "palette";
   el.innerHTML = `<div class="palette-box" role="dialog" aria-label="Jump to">
-    <div class="palette-in">${icon("search")}<input type="text" placeholder="Search pages and phrases, or type a phrase" aria-label="Jump to" autocomplete="off"></div>
+    <div class="palette-in">${icon("search")}<input type="text" placeholder="${PUBLIC ? "Jump to a page" : "Search pages and phrases, or type a phrase"}" aria-label="Jump to" autocomplete="off"></div>
     <ul class="palette-list" role="listbox"></ul>
     <p class="palette-foot"><span><kbd>↑</kbd><kbd>↓</kbd> choose</span><span><kbd>Enter</kbd> open</span><span><kbd>Esc</kbd> close</span></p></div>`;
   document.body.append(el);
@@ -108,7 +122,7 @@ async function renderPalette() {
   const all = await items();
   const k = q.toLowerCase();
   shown = all.filter(i => !k || i.label.toLowerCase().includes(k) || i.kind.toLowerCase().includes(k)).slice(0, 9);
-  if (q && /[؀-ۿ]/.test(q)) shown.unshift({ kind: "Search", label: q, ar: true, icon: "search", run: () => go(q) });
+  if (q && !PUBLIC && /[؀-ۿ]/.test(q)) shown.unshift({ kind: "Search", label: q, ar: true, icon: "search", run: () => go(q) });
   paletteSel = Math.min(paletteSel, Math.max(shown.length - 1, 0));
   const list = el.querySelector(".palette-list");
   list.innerHTML = shown.length ? shown.map((i, n) => `<li role="option" aria-selected="${n === paletteSel}" data-n="${n}">

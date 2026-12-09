@@ -1,7 +1,7 @@
 // Questions: the pitch detector's development numbers and three clips to listen to.
-import { api, esc, header } from "/js/nav.js";
-import { icon } from "/js/icons.js";
-import { lineChart, reveal } from "/js/charts.js";
+import { PUBLIC, api, esc, header } from "./nav.js";
+import { icon } from "./icons.js";
+import { lineChart, reveal } from "./charts.js";
 
 header();
 const $ = id => document.getElementById(id);
@@ -129,8 +129,8 @@ async function listen() {
 }
 
 async function init() {
-  const config = await api("/api/config");
-  index = config.indexes[0].name;
+  if (PUBLIC) $("listen").closest("section").remove();      // clips and transcripts stay on the laptop
+  else index = (await api("/api/config")).indexes[0].name;
   const [eg, ma] = await Promise.all([api("/api/results/question_eg_qdev"), api("/api/results/question_ma_qdev")]);
   $("catch").innerHTML = [["Egypt", eg], ["Morocco", ma]].filter(r => r[1] && !r[1].missing).map(([n, q]) => catchCard(n, q)).join("");
   auc(eg, ma);
@@ -138,7 +138,7 @@ async function init() {
   reveal();
   addEventListener("resize", () => clips.forEach((_, c) => draw(c)));
   new MutationObserver(() => clips.forEach((_, c) => draw(c))).observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
-  await listen();
+  if (!PUBLIC) await listen();
 }
 
 init().catch(err => document.querySelector("main").insertAdjacentHTML("beforeend", `<p class="empty">Could not load the page data: ${esc(err.message)}</p>`));

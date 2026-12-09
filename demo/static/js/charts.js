@@ -1,6 +1,6 @@
 // Small SVG charts for the story pages, drawn by hand so the site needs no chart library.
 // Colours come from CSS classes (.s-ms MasriSeek, .s-kw keyword search, .s-soft, .s-gold), so both themes work.
-import { esc } from "/js/nav.js";
+import { esc } from "./nav.js";
 
 const W = 640, H = 300, M = { l: 52, r: 18, t: 16, b: 44 };
 

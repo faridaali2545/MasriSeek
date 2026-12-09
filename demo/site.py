@@ -2,6 +2,7 @@
 
   python demo/site.py                                  # eg_dev, http://127.0.0.1:8000
   python demo/site.py --index eg_dev eg_test --port 8000
+  python demo/site.py --export ../masriseek-public     # static public copy: numbers only, for a human to check
 
 Every index runs full S2 for the queries whose Whisper verification is cached (cache/verify/<split>.jsonl,
 from 09_verify.py on GPU) and S1 for any other query, as `app.py --cached-verify --v2`. The server only
@@ -274,12 +275,52 @@ def scenes(d: Demo, split: str) -> dict:
     return out
 
 
+def export(out: Path) -> None:
+    """A static public copy of the site in `out`: Home, How it works (on the team's illustration), Evidence,
+    Questions (no Listen section) and About, with the numbers as data/*.json snapshots of the same endpoints and
+    the same whitelist. No Search page, audio, transcript, query text or clip id. A person on the team reads it
+    before it goes anywhere; this command never publishes it."""
+    import shutil
+    from service import Trust
+    out = out.resolve()
+    if out == ROOT or ROOT in out.parents:
+        sys.exit("write the public copy outside the repository, so it is never committed before a person checks it")
+    if out.exists() and any(out.iterdir()):
+        sys.exit(f"{out} is not empty")
+    skip = {"search.html", "js/search.js"}
+    for f in STATIC.rglob("*"):
+        rel = f.relative_to(STATIC).as_posix()
+        if f.is_dir() or rel in skip:
+            continue
+        dst = out / rel
+        dst.parent.mkdir(parents=True, exist_ok=True)
+        if f.suffix == ".html":
+            html = f.read_text(encoding="utf-8")
+            assert '<meta charset="utf-8">' in html, rel
+            meta = '<meta charset="utf-8">\n<meta name="masriseek-build" content="public">'
+            dst.write_text(html.replace('<meta charset="utf-8">', meta, 1), encoding="utf-8")
+        else:
+            shutil.copyfile(f, dst)
+    t = Trust()
+    data = {"config": {"indexes": [], "n": N, "tau": t.tau, "tau_abs": t.tau_abs, "examples": []},
+            "results": results(), "dialects": dialects()}
+    data.update({f"results_{name}": result_file(name) for name in sorted(RESULTS)})
+    (out / "data").mkdir()
+    for name, obj in data.items():
+        (out / "data" / f"{name}.json").write_text(json.dumps(obj, ensure_ascii=False, indent=1), encoding="utf-8")
+    print(f"public copy in {out}: {len(data)} data files. Serve it with: python -m http.server -d {out}")
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--index", nargs="+", default=["eg_dev"], help="splits to load, e.g. eg_dev eg_test")
     ap.add_argument("--model", default="edit_eg")
     ap.add_argument("--port", type=int, default=8000)
+    ap.add_argument("--export", type=Path, metavar="DIR", help="write the static public copy to DIR and exit")
     a = ap.parse_args()
+    if a.export:
+        export(a.export)
+        return
     for split in a.index:
         print(f"loading {split} ...", flush=True)
         DEMOS[split] = Demo(split, a.model, cached=True, v2=True)

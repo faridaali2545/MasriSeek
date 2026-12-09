@@ -161,7 +161,8 @@ class Demo:
             fusion = json.loads(p("models", "fusion.json").read_text())
             stored = {}
             absent = p("cache", "verify", split.replace("_", "_absent_", 1) + ".jsonl")   # phrases not in the set
-            for f in [p("cache", "verify", f"{split}.jsonl")] + ([absent] if absent.exists() else []):
+            chips = p("cache", "verify", f"examples_{split}.jsonl")                      # 29_demo_examples.py
+            for f in [p("cache", "verify", f"{split}.jsonl")] + [g for g in (absent, chips) if g.exists()]:
                 for r in iter_jsonl(f):
                     stored.setdefault(normalize(r["query_raw"]), {})[r["clip_id"]] = r[CFG["verify"]["feature"]]
 

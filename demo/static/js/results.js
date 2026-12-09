@@ -1,6 +1,6 @@
 // Evidence: the frozen v1 test numbers as bars, and the eight Casablanca dialects as a tile map.
-import { api, esc, header } from "/js/nav.js";
-import { forest, lineChart, reveal } from "/js/charts.js";
+import { api, esc, header } from "./nav.js";
+import { forest, lineChart, reveal } from "./charts.js";
 
 header();
 const $ = id => document.getElementById(id);

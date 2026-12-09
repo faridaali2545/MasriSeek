@@ -1,7 +1,8 @@
 // How it works: one real search told as a scroll story. The text scrolls; the stage on the side changes per step.
-import { api, esc, header } from "/js/nav.js";
-import { icon } from "/js/icons.js";
-import { morph } from "/js/morph.js";
+import { PUBLIC, api, esc, header } from "./nav.js";
+import { ILLUSTRATION } from "./illustration.js";
+import { icon } from "./icons.js";
+import { morph } from "./morph.js";
 
 header();
 const $ = id => document.getElementById(id);
@@ -60,33 +61,50 @@ function activate(n) {
   });
 }
 
-async function init() {
-  const config = await api("/api/config");
+// the local site tells the story on the first showcase phrase of the index; the public copy on the illustration
+async function story(config) {
+  if (PUBLIC) return { ...ILLUSTRATION, tr: ILLUSTRATION.trace, w: ILLUSTRATION.wave };
   const ix = config.indexes[0];
   const q = ix.showcase?.[0]?.text || config.examples[0];
-  $("query").textContent = q;
-  $("try").href = `/search.html?q=${encodeURIComponent(q)}&index=${ix.name}`;
-  $("n-clips").textContent = ix.clips.toLocaleString();
   const out = await api("/api/search", { query: q, index: ix.name, only_questions: false });
   const ms = out.sides.masriseek, kw = out.sides.b2;
-  clip = ms.results.find(r => r.relevant) || ms.results[0];
+  const clip = ms.results.find(r => r.relevant) || ms.results[0];
   const [tr, w] = await Promise.all([
     api(`/api/trace/${ix.name}/${encodeURIComponent(clip.clip_id)}?q=${encodeURIComponent(q)}`),
     api(`/api/peaks/${ix.name}/${encodeURIComponent(clip.clip_id)}?n=600`),
   ]);
+  return { q, ix, ms, kw, clip, tr, w };
+}
+
+async function init() {
+  const config = await api("/api/config");
+  const s = await story(config);
+  const { q, ix, ms, kw, tr, w } = s;
+  clip = s.clip;
+  $("query").textContent = q;
   const top = Math.max(...w.peaks, 1e-6);
   wave = { duration: w.duration, peaks: w.peaks.map(p => p / top) };
 
   // 0: the recording
-  $("how-play").innerHTML = icon("play");
-  $("clip-cap").textContent = `${w.duration.toFixed(1)} seconds. The turquoise part is where the phrase is said.`;
-  $("how-play").addEventListener("click", () => {
-    if (!player.paused) { player.pause(); return; }
-    player.src = `/api/audio/${ix.name}/${encodeURIComponent(clip.clip_id)}`;
-    player.addEventListener("loadedmetadata", () => { player.currentTime = clip.start_s; player.play(); }, { once: true });
-  });
-  player.addEventListener("play", () => { $("how-play").innerHTML = icon("pause"); loop(); });
-  player.addEventListener("pause", () => { $("how-play").innerHTML = icon("play"); });
+  if (PUBLIC) {
+    document.querySelector(".how-lead").textContent = "An illustration, step by step: the phrase was written by the team, the waveform is drawn and the scores are made up to show each step. The local demo tells the same story on a real recording.";
+    $("n-clips").parentElement.textContent = "MasriSeek searches the sound, not a written transcript. Each recording is cut into short clips.";
+    $("how-play").remove();
+    $("try").parentElement.remove();
+    $("clip-cap").textContent = "A drawn waveform: this copy of the site has no recordings. The turquoise part is where the phrase would be said.";
+  } else {
+    $("try").href = `search.html?q=${encodeURIComponent(q)}&index=${ix.name}`;
+    $("n-clips").textContent = ix.clips.toLocaleString();
+    $("how-play").innerHTML = icon("play");
+    $("clip-cap").textContent = `${w.duration.toFixed(1)} seconds. The turquoise part is where the phrase is said.`;
+    $("how-play").addEventListener("click", () => {
+      if (!player.paused) { player.pause(); return; }
+      player.src = `/api/audio/${ix.name}/${encodeURIComponent(clip.clip_id)}`;
+      player.addEventListener("loadedmetadata", () => { player.currentTime = clip.start_s; player.play(); }, { once: true });
+    });
+    player.addEventListener("play", () => { $("how-play").innerHTML = icon("pause"); loop(); });
+    player.addEventListener("pause", () => { $("how-play").innerHTML = icon("play"); });
+  }
 
   // 1: the guesses, plain; 2: the same guesses checked for the exact letters
   $("n-hyps").textContent = tr.n_hyps;
@@ -100,7 +118,7 @@ async function init() {
     : `None of the ${tr.n_hyps} guesses spells «<bdi lang="ar">${esc(q)}</bdi>» letter for letter. Keyword search ${kw.first_correct ? `only reaches a correct recording at #${kw.first_correct}` : "finds no correct recording in its top 20"}.`;
 
   // 3: the matched guess and the swaps
-  $("matched").innerHTML = `<span class="g-n">Guess ${tr.hyp_rank}</span>${tr.hyps[tr.hyp_rank - 1]?.html || clip.html}`;
+  $("matched").innerHTML = `<span class="g-n">Guess ${tr.hyp_rank}</span><div>${tr.hyps[tr.hyp_rank - 1]?.html || clip.html}</div>`;
   $("swaps").innerHTML = tr.edits.length ? tr.edits.slice(0, 10).map((e, k) => morph(e, k)).join("")
     : `<p class="panel-cap">This guess spells the phrase exactly; no swaps were needed.</p>`;
 
@@ -130,7 +148,9 @@ async function init() {
 
   // 6: outcome
   $("how-race").innerHTML = `<p class="race-title">First recording that really contains the phrase</p>${lane("kw", "Keyword search", kw.first_correct)}${lane("ms", "MasriSeek", ms.first_correct)}`;
-  $("end-text").textContent = ms.first_correct === 1
+  $("end-text").textContent = PUBLIC
+    ? "In this illustration MasriSeek ranks the right recording first and keyword search does not find it. The Evidence page has the real averages over every test phrase."
+    : ms.first_correct === 1
     ? `MasriSeek ranks a correct recording first. Keyword search ${kw.first_correct ? `gets there at #${kw.first_correct}` : "does not find one in its top 20"}. This phrase was picked because keyword search misses it; the Evidence page has the averages over every phrase.`
     : `MasriSeek's first correct recording is at #${ms.first_correct ?? "20+"}; keyword search ${kw.first_correct ? `#${kw.first_correct}` : "has none in its top 20"}.`;
 

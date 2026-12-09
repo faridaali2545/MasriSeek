@@ -6,7 +6,7 @@
 <title>MasriSeek</title>
 <link rel="icon" href="data:,">
 <script>document.documentElement.dataset.theme = localStorage.getItem("theme") || "light";</script>
-<link rel="stylesheet" href="/css/site.css">
+<link rel="stylesheet" href="css/site.css">
 </head>
 <body>
 <main class="home">
@@ -14,7 +14,7 @@
   <p class="hero-en">MasriSeek searches Egyptian Arabic recordings by a typed phrase. It learns how Whisper mishears Egyptian Arabic,
     checks each candidate against the audio, and says how sure it is.</p>
 
-  <form class="searchbox" id="home-form" role="search" action="/search.html">
+  <form class="searchbox" id="home-form" role="search" action="search.html">
     <span class="eq" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>
     <input type="search" name="q" lang="ar" dir="rtl" placeholder="مثلاً: مصاريف الجامعة" aria-label="Phrase to search for" autocomplete="off">
     <button class="button" type="submit" id="home-go">Search</button>
@@ -30,12 +30,12 @@
     <div class="mh-side">
       <div class="morphs" id="mh-swaps"></div>
       <div class="mh-outcome" id="mh-outcome"></div>
-      <a class="button ghost" href="/how.html">See it step by step</a>
+      <a class="button ghost" href="how.html">See it step by step</a>
     </div>
   </section>
 
   <section class="proof" id="proof"></section>
 </main>
-<script type="module" src="/js/home.js"></script>
+<script type="module" src="js/home.js"></script>
 </body>
 </html>
