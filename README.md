@@ -73,6 +73,17 @@ Each phase has a notebook that runs the scripts below and keeps its outputs (tab
 | Error analysis | `15_error_analysis.py` | P3 | CPU | `results/tables/error_analysis_<split>.json` |
 | The single test run | `final_run.sh` | P3 | CPU (+ GPU verify) | test tables and significance |
 | Demo | `demo/app.py` | P4 | laptop | Gradio app |
+| Demo example phrases, verified | `29_demo_examples.py` | P4 | GPU | `cache/verify/examples_<split>.jsonl` |
+| Showcase site | `demo/site.py` | P4 | laptop | local site on 127.0.0.1; `--export` writes a numbers-only static copy |
+
+The showcase site runs on the laptop only (Casablanca audio and transcripts never leave it):
+
+```
+python demo/site.py --offline                       # http://127.0.0.1:8000; no network once the caches exist
+python demo/site.py --export ../masriseek-public    # numbers-only static copy; a person checks it before use
+```
+
+Open `/search.html?present=1` for presenter mode (arrow keys move between scenes, T switches to the dark stage theme).
 
 ## Shared interfaces (frozen in Week 1)
 
