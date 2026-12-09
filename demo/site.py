@@ -2,6 +2,7 @@
 
   python demo/site.py                                  # eg_dev, http://127.0.0.1:8000
   python demo/site.py --index eg_dev eg_test --port 8000
+  python demo/site.py --offline                        # presentation day: no network at all once the caches exist
   python demo/site.py --export ../masriseek-public     # static public copy: numbers only, for a human to check
 
 Every index runs full S2 for the queries whose Whisper verification is cached (cache/verify/<split>.jsonl,
@@ -18,6 +19,9 @@ from functools import lru_cache
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
+if "--offline" in sys.argv:          # presentation day: every model and the audio come from the local caches
+    import os
+    os.environ.update(HF_HUB_OFFLINE="1", HF_DATASETS_OFFLINE="1", TRANSFORMERS_OFFLINE="1")
 sys.path.insert(0, str(ROOT / "demo"))
 
 import soundfile as sf  # noqa: E402
@@ -239,22 +243,33 @@ def f0(index: str, cid: str):
     return {"t": t, "hz": hz}
 
 
+def sealed(d: Demo, out: dict) -> bool:
+    """MasriSeek's top result gets the seal (calibrated probability at or above tau)."""
+    m = out["sides"]["masriseek"]
+    if not d.trust or m["abstain"] or not m["hits"]:
+        return False
+    pr = m["probs"].get(m["hits"][0].clip_id)
+    return pr is not None and pr >= d.trust.tau["S2"]
+
+
 def live_showcase(d: Demo, n: int = 8) -> list[dict]:
-    """Demo.showcase, kept only where this build still ranks a relevant clip first and does not abstain."""
+    """Demo.showcase, kept only where this build still ranks a relevant clip first and does not abstain, then
+    ordered for telling: few learned swaps first (one to four read best on screen), then the higher probability."""
     keep = []
     for q in d.showcase(n=40):
         out = d.search(q["text"])
-        truth = d.truth.get(out["res"]["query_norm"])
-        if truth and not out["sides"]["masriseek"]["abstain"] and d.first_correct(out["res"], "masriseek", truth) == 1:
-            keep.append(q)
-        if len(keep) == n:
-            break
-    return keep
+        res, m = out["res"], out["sides"]["masriseek"]
+        truth = d.truth.get(res["query_norm"])
+        if truth and not m["abstain"] and d.first_correct(res, "masriseek", truth) == 1:
+            top = m["hits"][0].clip_id
+            edits = len(d.why(top, d.eng.search(q["text"]))["edits"])
+            keep.append((not 1 <= edits <= 4, edits, -(m["probs"].get(top) or 0.0), q))
+    return [t[-1] for t in sorted(keep, key=lambda t: t[:3])[:n]]
 
 
 def scenes(d: Demo, split: str) -> dict:
-    """Presenter mode: a phrase that is not in the set and makes MasriSeek abstain, and a labelled phrase whose
-    MasriSeek top 3 holds a clip said as a question."""
+    """Presenter mode: a phrase that is not in the set and makes MasriSeek abstain, a labelled phrase whose top
+    result gets the seal, and a labelled phrase whose MasriSeek top 3 holds a clip said as a question."""
     from common import queries
     out = {}
     try:
@@ -265,6 +280,18 @@ def scenes(d: Demo, split: str) -> dict:
         if d.search(q["text"])["sides"]["masriseek"]["abstain"]:
             out["absent"] = q["text"]
             break
+    # the seal: a labelled phrase MasriSeek ranks right and is sure of; one keyword search ranks lower if any
+    best = None
+    for q in queries(split)[:150]:
+        o = d.search(q["text"])
+        truth = d.truth.get(o["res"]["query_norm"])
+        if truth and sealed(d, o) and d.first_correct(o["res"], "masriseek", truth) == 1:
+            best = best or q["text"]
+            if d.first_correct(o["res"], "b2", truth) != 1:
+                best = q["text"]
+                break
+    if best:
+        out["sealed"] = best
     first = SHOWCASE[split][0]["text"] if SHOWCASE.get(split) else None
     labelled = [q["text"] for q in SHOWCASE.get(split, [])] + [q["text"] for q in d.showcase(n=60)]
     for text in (t for t in labelled if t != first):
@@ -316,6 +343,7 @@ def main():
     ap.add_argument("--index", nargs="+", default=["eg_dev"], help="splits to load, e.g. eg_dev eg_test")
     ap.add_argument("--model", default="edit_eg")
     ap.add_argument("--port", type=int, default=8000)
+    ap.add_argument("--offline", action="store_true", help="never touch the network (models and audio already cached)")
     ap.add_argument("--export", type=Path, metavar="DIR", help="write the static public copy to DIR and exit")
     a = ap.parse_args()
     if a.export:

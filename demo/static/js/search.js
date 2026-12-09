@@ -384,6 +384,11 @@ function buildScenes() {
     } },
     show && { title: "MasriSeek plays the recording from the match", run: async () => { centre(first()); await wait(500); if (first()) play(first(), tracks.get(first()).start); } },
     show && { title: "Why MasriSeek found it", run: async () => { player.pause(); if (first()) why(first()); } },
+    sc.sealed && { title: "When MasriSeek is sure, it says so", run: async () => {
+      player.pause(); openDrawer(false); $("only-q").checked = false; window.scrollTo({ top: 0, behavior: "smooth" }); await typeIn(sc.sealed);
+      const seal = $("col-masriseek").querySelector(".seal");
+      centre(seal?.closest(".trk") || first());
+    } },
     sc.question && { title: "Said as a question: watch the pitch rise", run: async () => {
       player.pause(); $("only-q").checked = true; await typeIn(sc.question);
       const el = [...$("col-masriseek").querySelectorAll(".trk")].find(t => tracks.get(t)?.question);
