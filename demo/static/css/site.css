@@ -1,0 +1,92 @@
+/* MasriSeek showcase site: one stylesheet for every page. Fonts are local (vendor/fonts, OFL). */
+@font-face { font-family: "Plex Arabic"; src: url("../vendor/fonts/ibm-plex-sans-arabic-arabic-400.woff2") format("woff2"); font-weight: 400; unicode-range: U+0600-06FF, U+0750-077F, U+FB50-FDFF, U+FE70-FEFF; }
+@font-face { font-family: "Plex Arabic"; src: url("../vendor/fonts/ibm-plex-sans-arabic-arabic-600.woff2") format("woff2"); font-weight: 600; unicode-range: U+0600-06FF, U+0750-077F, U+FB50-FDFF, U+FE70-FEFF; }
+@font-face { font-family: "Plex Sans"; src: url("../vendor/fonts/ibm-plex-sans-latin-400.woff2") format("woff2"); font-weight: 400; }
+@font-face { font-family: "Plex Sans"; src: url("../vendor/fonts/ibm-plex-sans-latin-600.woff2") format("woff2"); font-weight: 600; }
+@font-face { font-family: "Plex Mono"; src: url("../vendor/fonts/ibm-plex-mono-latin-400.woff2") format("woff2"); font-weight: 400; }
+
+:root {
+  --page: #fbfaf7;
+  --surface: #ffffff;
+  --ink: #1c1f24;
+  --quiet: #5b616b;
+  --rule: #e4e2dc;
+  --edge: #c9c6bd;
+  --accent: #0f6b6b;          /* MasriSeek, everywhere it appears */
+  --accent-tint: #e3f0ef;
+  --keyword: #8a8f98;         /* keyword search (B2-5b) */
+  --good: #1a7f37;            /* ✓ and correct results only */
+  --good-tint: #e6f4ea;
+  --warn: #b45309;            /* "not in the archive" only */
+  --warn-tint: #fdf0e1;
+  --mark: #fbd9c4;            /* the matched span in a transcript */
+  --radius: 8px;
+  --sans: "Plex Sans", "Plex Arabic", system-ui, sans-serif;
+  --arabic: "Plex Arabic", "Plex Sans", system-ui, sans-serif;
+  --mono: "Plex Mono", ui-monospace, monospace;
+  --step: 8px;
+}
+
+* { box-sizing: border-box; }
+html { font-size: 16px; }
+body { margin: 0; background: var(--page); color: var(--ink); font: 400 1rem/1.5 var(--sans); }
+a { color: var(--accent); }
+:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+[lang="ar"], .ar { font-family: var(--arabic); }
+code, .mono { font-family: var(--mono); font-size: 0.875rem; }
+mark { background: var(--mark); color: inherit; border-radius: 3px; padding: 0 2px; }
+
+/* header and navigation */
+.site-header { border-block-end: 1px solid var(--rule); background: var(--surface); }
+.site-header .inner { max-width: 1200px; margin: 0 auto; padding: calc(var(--step) * 2) calc(var(--step) * 3);
+  display: flex; align-items: center; gap: calc(var(--step) * 4); }
+.brand { font-weight: 600; font-size: 1.125rem; color: var(--ink); text-decoration: none; }
+.brand span { color: var(--accent); }
+.nav { display: flex; gap: calc(var(--step) * 3); list-style: none; margin: 0; padding: 0; }
+.nav a { color: var(--quiet); text-decoration: none; padding-block: 4px; border-block-end: 2px solid transparent; }
+.nav a:hover { color: var(--ink); }
+.nav a[aria-current="page"] { color: var(--ink); border-color: var(--accent); }
+.nav .soon { color: var(--edge); cursor: default; }
+
+main { max-width: 1200px; margin: 0 auto; padding: calc(var(--step) * 4) calc(var(--step) * 3) calc(var(--step) * 8); }
+h1 { font-size: 2rem; line-height: 1.2; margin: 0 0 var(--step); font-weight: 600; }
+h2 { font-size: 1.25rem; margin: calc(var(--step) * 4) 0 var(--step); font-weight: 600; }
+.lead { color: var(--quiet); font-size: 1.125rem; max-width: 46rem; margin: 0 0 calc(var(--step) * 4); }
+.button { display: inline-block; background: var(--accent); color: #fff; border: 0; border-radius: var(--radius);
+  padding: 10px 20px; font: 600 1rem var(--sans); text-decoration: none; cursor: pointer; }
+.button:hover { filter: brightness(1.1); }
+
+/* search page */
+.query-bar { display: grid; grid-template-columns: 1fr auto auto; gap: var(--step); background: var(--surface);
+  border: 1px solid var(--edge); border-radius: var(--radius); padding: calc(var(--step) * 2); }
+.query-bar input[type="search"] { font: 400 1.25rem var(--arabic); padding: 8px 12px; border: 1px solid var(--edge);
+  border-radius: 6px; direction: rtl; }
+.query-bar select { font: 400 1rem var(--sans); padding: 8px; border: 1px solid var(--edge); border-radius: 6px; background: var(--surface); }
+.query-extra { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: center; gap: var(--step); }
+.chip { font: 400 0.875rem var(--arabic); border: 1px solid var(--edge); background: var(--surface); border-radius: 999px;
+  padding: 2px 12px; cursor: pointer; }
+.chip:hover { border-color: var(--accent); }
+.toggle { margin-inline-start: auto; color: var(--quiet); font-size: 0.875rem; }
+.status { color: var(--quiet); font-size: 0.875rem; margin: calc(var(--step) * 2) 0; min-height: 1.5em; }
+.notice { border-radius: var(--radius); padding: 8px 16px; margin-block-end: var(--step); font-size: 0.9375rem; }
+.notice.warn { background: var(--warn-tint); border: 1px solid var(--warn); }
+.columns { display: grid; grid-template-columns: 1fr 1fr; gap: calc(var(--step) * 3); }
+@media (max-width: 1023px) { .columns { grid-template-columns: 1fr; } }
+.column h2 { margin-top: 0; padding-block-end: 6px; border-block-end: 3px solid var(--keyword); color: var(--quiet); }
+.column.masriseek h2 { border-color: var(--accent); color: var(--ink); }
+.column.dim .card { opacity: 0.55; }
+.card { background: var(--surface); border: 1px solid var(--edge); border-radius: var(--radius); padding: 12px 16px;
+  margin-block-end: calc(var(--step) * 2); }
+.card-head { display: flex; align-items: center; gap: 12px; }
+.card-head .rank { font-weight: 600; }
+.card-head .clip { color: var(--quiet); font-size: 0.8125rem; }
+.card-head .from { color: var(--quiet); font-size: 0.8125rem; }
+.prob { margin-inline-start: auto; display: flex; align-items: center; gap: 8px; font-size: 0.875rem; }
+.prob .bar { width: 80px; height: 8px; background: var(--rule); border-radius: 4px; overflow: hidden; }
+.prob .bar i { display: block; height: 100%; background: var(--keyword); }
+.masriseek .prob .bar i { background: var(--accent); }
+.check { color: var(--good); font-weight: 600; font-size: 1.125rem; }
+.qchip { background: var(--accent-tint); border-radius: 999px; padding: 0 10px; font-size: 0.8125rem; }
+.transcript { font: 400 1.0625rem/1.8 var(--arabic); margin: 8px 0; }
+.card audio { width: 100%; height: 36px; }
+.empty { color: var(--quiet); font-style: italic; }

@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Search · MasriSeek</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="/css/site.css">
+</head>
+<body>
+<main>
+  <h1>Search</h1>
+  <p class="lead">Keyword search and MasriSeek on the same recordings, five results each.</p>
+  <form class="query-bar" id="form">
+    <input type="search" id="q" lang="ar" dir="rtl" placeholder="مثلاً: مصاريف الجامعة" aria-label="Query" autocomplete="off">
+    <select id="index" aria-label="Index"></select>
+    <button class="button" type="submit">Search</button>
+    <div class="query-extra">
+      <span id="chips"></span>
+      <label class="toggle"><input type="checkbox" id="only-q"> only clips said as a question</label>
+    </div>
+  </form>
+  <p class="status" id="status" aria-live="polite"></p>
+  <div id="notices"></div>
+  <div class="columns">
+    <section class="column b2" id="col-b2"><h2>Keyword search (B2-5b)</h2><div class="list"></div></section>
+    <section class="column masriseek" id="col-masriseek"><h2>MasriSeek (S2)</h2><div class="list"></div></section>
+  </div>
+</main>
+<script type="module" src="/js/search.js"></script>
+</body>
+</html>
