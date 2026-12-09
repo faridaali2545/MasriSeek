@@ -73,6 +73,7 @@ python demo/site.py        # then open http://127.0.0.1:8000</code></pre></li>
       <li>Test sets hold 200 to 500 phrases each, so small differences carry wide intervals.</li>
       <li>The example phrases on the Search page were picked because keyword search misses them. They show what MasriSeek fixes, not how often.</li>
       <li>The v1 primary test was significant (+0.028) but missed its registered +0.05 target.</li>
+      <li>Mauritanian speech is where Whisper struggles most. Its error model, trained the same way as the others, lowered the development score (MRR@10 0.476 before training, 0.416 after). It is kept as registered, so the six-dialect claim includes it.</li>
     </ul>
   </section>
 
