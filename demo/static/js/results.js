@@ -87,7 +87,8 @@ function claims(cl) {
     const r = have ? cl[id] : null;
     let est = "", p = "", holm = "", state, word;
     if (id === "S-2") { state = "dropped"; est = "Missed its bar on development"; }
-    else if (!r) { state = "wait"; if (have && id === "C-4") word = "Waiting for the two listeners"; }
+    else if (!r) { state = "wait"; }
+    else if (id === "C-4" && r.bound !== undefined) { state = "info"; word = "Checked by one listener"; est = `${f3(r.estimate)} said by ear, lower bound ${f3(r.bound)}`; }
     else if (id === "C-3" && r.S2) { state = "info"; est = `${pct(r.S2.absent_rate)} of absent phrases, ${pct(r.S2.present_rate)} of present ones`; }
     else {
       est = id === "C-1" && r.bound !== undefined ? `${f3(r.estimate)}, lower bound ${f3(r.bound)}`
@@ -102,7 +103,7 @@ function claims(cl) {
       <td class="c-v"><span class="cv">${MARK[state] || ""}${word || WORD[state]}</span>${est ? `<small class="num">${esc(est)}</small>` : ""}</td><td class="num">${p}</td><td class="num">${holm}</td></tr>`;
   }).join("");
   $("claims").innerHTML = `<div class="table-wrap"><table class="claims"><thead><tr><th scope="col"><span class="sr-only">ID</span></th><th scope="col">Claim</th><th scope="col">Verdict</th><th scope="col">p</th><th scope="col">p, Holm</th></tr></thead>
-    <tbody>${rows}</tbody></table></div>${have ? `<p class="note">Tested once, from tag <code>spec-v2</code>, on 9 and 10 Dec 2026. Q-3 predicts a lower ending, so its negative effect is the predicted direction. The listening check, C-4, is scored when both listeners have answered.</p>`
+    <tbody>${rows}</tbody></table></div>${have ? `<p class="note">Tested once, from tag <code>spec-v2</code>, on 9 and 10 Dec 2026. Q-3 predicts a lower ending, so its negative effect is the predicted direction. The listening check, C-4, had one listener instead of the two registered, so it has no agreement score.</p>`
       : `<p class="note">These claims are tested once, from tag <code>spec-v2</code>. Their verdicts appear here after that run.</p>`}`;
 }
 

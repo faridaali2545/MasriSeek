@@ -55,7 +55,8 @@ commit tagged `spec-v2`; the untouched sets were then scored once with `scripts/
   β = 40 (+0.018, Holm p = 0.16).
 * **Descriptive:** Cllr 0.22 on MGB-3u and 0.48 on Morocco; "not in the archive" on 43% of absent and 4% of
   present queries; from 1,900 to 8,000 clips S1 loses 0.039 MRR@10 and its median latency grows to 1.8 s.
-* **Pending:** C-4, the ✓ checked by ear on 150 MGB-3u results by two listeners.
+* **C-4, by ear:** one listener (two were registered, see `CHANGES.md`) heard the query in 97 of 99 ✓ results
+  (precision 0.980, one-sided 95% bound 0.938) and in 37 of 50 results without ✓ (0.740).
 
 Reruns after crashes during the run (same commit, no design change) are logged at the end of `CHANGES.md`.
 Details: `notebooks/07_v2_run.ipynb`.

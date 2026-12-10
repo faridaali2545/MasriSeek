@@ -83,9 +83,15 @@ def main():
         if "label_uncertainty" in det:
             claims["D-2"] = {"what": "MRR@10 at 1/2/3 of 4 references", **det["label_uncertainty"]["S2"]}
     au = load("audit_mgb3u_test.json")
-    if au:
-        claims["C-4"] = {"what": "✓ by ear (consensus) and Cohen's kappa", **au.get("consensus_badge", {}),
+    if au and "consensus_badge" in au:
+        claims["C-4"] = {"what": "✓ by ear (consensus) and Cohen's kappa", **au["consensus_badge"],
                          "kappa": (au.get("agreement") or {}).get("kappa_all")}
+    elif au and len(au.get("raters", {})) == 1:  # one listener instead of two (CHANGES.md run log): no kappa
+        (name, r), = au["raters"].items()
+        b = r["badge"]
+        claims["C-4"] = {"what": "✓ by ear, one listener (no kappa)", "estimate": b["precision"],
+                         "bound": b["one_sided_lower_95"], "ci95": b["ci95"], "yes": b["yes"], "no": b["no"],
+                         "unsure": b["unsure"], "control": r["control"]["precision"], "raters": 1}
     if load("scale_mgb3u_test.json"):
         claims["D-1"] = {"what": "scale curve", "file": "results/v2/scale_mgb3u_test.json"}
     if load("covariates_mgb3u_test.json"):
