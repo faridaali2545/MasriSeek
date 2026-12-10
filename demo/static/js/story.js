@@ -219,7 +219,12 @@ function chapterSealed(s) {
     </ul>
     <div class="env-result"><div class="big"><b>${f3(eg.mrr.S2)}</b><span>MRR@10 on the Egyptian test set, against <span class="num">${f3(eg.mrr["B2-5b"])}</span> for keyword search over the same five copies</span></div>
       <p>A gain of <span class="num">+${f3(p.mean_diff)}</span> (95% interval <span class="num">${f3(p.ci_low)}</span> to <span class="num">${f3(p.ci_high)}</span>), p = <span class="num">${f3(p.p_value)}</span> over ${p.n_queries} phrases. Small, and real.</p></div>
-    <p class="env-next">The six-dialect test is sealed the same way, at tag <code>spec-v2</code>.</p>`;
+    ${s.res.mgb3u_test?.primary ? (() => {
+      const u = s.res.mgb3u_test, q = u.primary;
+      return `<p class="env-next">A second envelope, sealed at tag <code>spec-v2</code> on <span class="num">9 Dec 2026</span>, held the official MGB-3 test, Moroccan and six more dialects.
+        On the official MGB-3, MasriSeek scored <span class="num">${f3(u.mrr.S2)}</span> against <span class="num">${f3(u.mrr["B2-5b"])}</span>: a gain of <span class="num">+${f3(q.mean_diff)}</span>, p = <span class="num">${f3(q.p_value)}</span>.
+        Too small to count, so the second envelope did not confirm the first. Its other findings are on the Evidence page.</p>`;
+    })() : `<p class="env-next">The six-dialect test is sealed the same way, at tag <code>spec-v2</code>.</p>`}`;
 }
 
 // ---------- 7. questions by ear ----------

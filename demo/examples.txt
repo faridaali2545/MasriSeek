@@ -1,0 +1,32 @@
+# Example chips for the demo: natural queries written by hand, not taken from any transcript. One per line.
+# Ordered so the chips that earn a ✓ on eg_dev or eg_test come first and those the demo marks 'not in the archive' come last.
+الفرح
+أمي الله يرحمها
+المستشفى
+الإيجار
+الموبايل
+الحمد لله
+الدكتور قال
+مصاريف المدرسة
+بدور على شغل
+المنتخب
+أكل البيت
+لمة العيلة
+الجيران
+الامتحانات قربت
+المرتب مش مكفي
+ماتش الكورة
+الفول والطعمية
+رمضان كريم
+عيد ميلاد
+الزحمة في الشارع
+المترو
+ربنا يسهل
+الأسعار غليت
+الدروس الخصوصية
+الأهلي والزمالك
+الملوخية
+وجع في ضهري
+التوكتوك
+الكهربا قطعت
+السوشيال ميديا

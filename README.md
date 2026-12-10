@@ -32,6 +32,34 @@ Whisper large-v3 WER on EG-test: 46.6% (CER 19.2%).
 The decisions made on dev after the freeze (EG-train-only error model, the verification feature and the
 fusion features) are logged with their numbers in `CHANGES.md`. Details: `notebooks/05_test_run.ipynb`.
 
+### v2: a second registered run on sets never used before
+
+The v2 claims were registered in `CHANGES.md` and every value frozen in `configs/frozen_v2.yaml` at the
+commit tagged `spec-v2`; the untouched sets were then scored once with `scripts/final_run_v2.sh`. MRR@10:
+
+| System | Official MGB-3 test, MGB-3u (500 queries) | Casablanca Morocco test (300 queries) |
+| --- | --- | --- |
+| B2 character n-gram + fuzzy search on the 5-best | 0.868 | 0.502 |
+| S1 learned error model on the 5-best | 0.852 | 0.536 |
+| **S2 = S1 + Whisper verification of the top 20** | **0.878** | **0.572** |
+| O1 B2 on the human transcripts (ceiling) | 0.983 | 0.992 |
+
+* **P1 (primary), not shown:** S2 vs B2-5b on MGB-3u, +0.010 (paired randomization p = 0.31, 95% CI
+  -0.006 to +0.025). Keyword search is already at 0.868 there.
+* **Holds:** S-1, verification adds +0.026 over S1 (Holm p < 0.001); Q-1 to Q-4, pitch adds +0.060 AUC to
+  text for question detection on EG-test, unmarked questions end with a rise, wh-questions end lower, and
+  rise-fall features help on Morocco (+0.022 AUC); C-1, the ✓ badge is right on 337 of 340 MGB-3u results
+  (one-sided 95% bound 0.977, target 0.90).
+* **Not shown:** S-3, a Moroccan error model on Moroccan speech (-0.018); S-4, an in-dialect model over six
+  more Casablanca dialects (-0.005; five of six are positive, the Mauritanian model is not); S-5, ATWV at
+  β = 40 (+0.018, Holm p = 0.16).
+* **Descriptive:** Cllr 0.22 on MGB-3u and 0.48 on Morocco; "not in the archive" on 43% of absent and 4% of
+  present queries; from 1,900 to 8,000 clips S1 loses 0.039 MRR@10 and its median latency grows to 1.8 s.
+* **Pending:** C-4, the ✓ checked by ear on 150 MGB-3u results by two listeners.
+
+Reruns after crashes during the run (same commit, no design change) are logged at the end of `CHANGES.md`.
+Details: `notebooks/07_v2_run.ipynb`.
+
 ## Quick start
 
 ```bash
@@ -48,9 +76,11 @@ Each phase has a notebook that runs the scripts below and keeps its outputs (tab
 | `notebooks/01_data_audit.ipynb` | 0 (Week 1) | CPU | Casablanca Egypt audit, EG-train/dev/test splits, query sets |
 | `notebooks/gpu_jobs.ipynb` | 0-2 | Kaggle / Colab GPU | Whisper 5-best decoding (smoke test, then every split) |
 | `notebooks/02_asr_baselines_gate.ipynb` | 0 (Week 1) | CPU | Whisper WER/CER, baselines B0-B2 and O1, S1-U, the go/no-go gate, ranx cross-check |
-| `notebooks/03_em_stage1.ipynb` | 1 | CPU | MGB-3 programme split, EM training curves, learned confusions, S1 and its ablations, Q3, minimal pairs, choice of the main model's training data |
+| `notebooks/03_em_stage1.ipynb` | 1 | CPU | MGB-3 programme split, EM training curves, learned confusions, S1 and its ablations, Q3, minimal pairs, choice of the main model's training data, Whisper WER/CER per perturbation (L2) |
 | `notebooks/04_verify_fusion.ipynb` | 2 | CPU | verification feature check, fusion CV curves, out-of-fold S2 on dev, Q2 significance |
 | `notebooks/05_test_run.ipynb` | 3 | CPU | the single test run (read from its output files): results, registered tests, minimal pairs, error analysis |
+| `notebooks/06_v2_dev.ipynb` | v2 | CPU | v2 on development data: trust layer, playback aligner, pitch and questions, dialect models, ladder dry run, S3, frozen values |
+| `notebooks/07_v2_run.ipynb` | v2 | CPU | the single v2 run (read from its output files): claims, trust layer, questions, dialect matrix, scale, strata |
 
 ## Pipeline
 
@@ -72,6 +102,7 @@ Each phase has a notebook that runs the scripts below and keeps its outputs (tab
 | Minimal pairs | `14_minimal_pairs.py` | P3 | CPU | `results/tables/minimal_pairs_<split>.json` |
 | Error analysis | `15_error_analysis.py` | P3 | CPU | `results/tables/error_analysis_<split>.json` |
 | The single test run | `final_run.sh` | P3 | CPU (+ GPU verify) | test tables and significance |
+| The single v2 run | `final_run_v2.sh` | P3 | CPU (+ GPU verify) | `results/v2/`, `results/v2/claims.md` |
 | Demo | `demo/app.py` | P4 | laptop | Gradio app |
 | Demo example phrases, verified | `29_demo_examples.py` | P4 | GPU | `cache/verify/examples_<split>.jsonl` |
 | Showcase site | `demo/site.py` | P4 | laptop | local site on 127.0.0.1; `--export` writes a numbers-only static copy |

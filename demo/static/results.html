@@ -39,23 +39,25 @@
   </section>
 
   <section class="ev-sec" aria-labelledby="held-title">
-    <h2 id="held-title">Egyptian held-out results: MasriSeek ranks the right clip higher on both test sets</h2>
-    <p class="sub">Mean reciprocal rank at 10 (MRR@10): 1 means the first result is always right. Frozen v1 run.</p>
+    <h2 id="held-title">Held-out results: MasriSeek ranks the right clip higher on every test set, by a small margin on the official MGB-3</h2>
+    <p class="sub">Mean reciprocal rank at 10 (MRR@10): 1 means the first result is always right. The v1 run is from tag <code>spec-v1</code>, the v2 run from tag <code>spec-v2</code>.</p>
     <div id="dumbbell"></div>
-    <p class="note" id="primary"></p>
+    <div id="primary"></div>
   </section>
 
   <div class="dev-bar">
-    <span class="dev-label">Development numbers from</span>
-    <div class="segmented" role="radiogroup" aria-label="Development set">
-      <button type="button" role="radio" data-split="eg_dev" aria-checked="true">Casablanca Egypt dev</button>
-      <button type="button" role="radio" data-split="mgb3_test" aria-checked="false">MGB-3 (v1 test, now development)</button>
+    <span class="dev-label">Numbers from</span>
+    <div class="segmented" role="radiogroup" aria-label="Data set">
+      <button type="button" role="radio" data-split="mgb3u_test" aria-checked="false">Official MGB-3 test</button>
+      <button type="button" role="radio" data-split="ma_test" aria-checked="false">Morocco test</button>
+      <button type="button" role="radio" data-split="eg_dev" aria-checked="true">Egypt dev</button>
+      <button type="button" role="radio" data-split="mgb3_test" aria-checked="false">MGB-3 dev</button>
     </div>
   </div>
 
   <section class="ev-sec" aria-labelledby="trust-title">
     <h2 id="trust-title">Can you trust the stamp? On development clips, yes</h2>
-    <p class="sub">The probability model was fitted on these sets, so these numbers are in-sample. The held-out versions come with the sealed run.</p>
+    <p class="sub" id="trust-sub">The probability model was fitted on these sets, so these numbers are in-sample.</p>
     <div class="stats" id="trust-stats"></div>
     <div class="pair"><div id="risk"></div><div id="cllr"></div></div>
   </section>
@@ -68,14 +70,14 @@
 
   <section class="ev-sec" aria-labelledby="forest-title">
     <h2 id="forest-title">Where it helps and where it doesn't</h2>
-    <p class="sub">MasriSeek minus keyword search, MRR@10, with 95% intervals over recordings. Right of the line, MasriSeek is better.</p>
+    <p class="sub">MasriSeek minus keyword search, MRR@10, with 95% intervals over recordings. Right of the line, MasriSeek is better. The switch above picks the set.</p>
     <div id="forest"></div>
   </section>
 
   <section class="ev-sec pair-sec">
     <div>
       <h2>Bigger archives</h2>
-      <p class="sub">The MGB-3 phrases searched in archives padded with unrelated recordings, three random draws each.</p>
+      <p class="sub">The held-out MGB-3 phrases searched in archives padded with unrelated recordings, three random draws each. The largest planned size, 16,700, was skipped: only 16,677 recordings were transcribed.</p>
       <div id="scale"></div>
     </div>
     <div>

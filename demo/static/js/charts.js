@@ -77,7 +77,7 @@ export function forest({ rows, min, max, label, title }) {
     return `${head}<text class="f-label" x="${l - 12}" y="${yy}" dy="0.32em" text-anchor="end">${esc(NARROW ? `${d.group}: ${d.label}` : d.label)}</text>
       <g class="f-row ${cls}"><line x1="${xs(Math.max(d.lo, min))}" x2="${xs(Math.min(d.hi, max))}" y1="${yy}" y2="${yy}"/>
       <circle cx="${xs(Math.max(min, Math.min(max, d.est)))}" cy="${yy}" r="5.5"/></g>
-      ${NARROW ? "" : `<text class="f-n" x="${w - r + 12}" y="${yy}" dy="0.32em">${d.n} phrases</text>`}`;
+      ${NARROW ? "" : `<text class="f-n" x="${w - r + 12}" y="${yy}" dy="0.32em">${d.n} ${d.n === 1 ? "phrase" : "phrases"}</text>`}`;
   }).join("");
   const axis = ticks.map(t => `<g class="ctick" transform="translate(${xs(t)},${h - 30})"><text y="14" text-anchor="middle">${t > 0 ? "+" : ""}${t.toFixed(2)}</text></g>`).join("");
   return `<figure class="chart">${title ? `<figcaption>${esc(title)}</figcaption>` : ""}

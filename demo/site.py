@@ -135,10 +135,39 @@ def dialects():
     return {"dialects": out, "matrix": json.loads(f.read_text()) if f.exists() else None, "v1": v1}
 
 
+@lru_cache(maxsize=1)
+def _v2_results() -> dict:
+    """The v2 held-out sets (MGB-3u test, Morocco test), from the run files of the spec-v2 run: MRR@10 per system
+    and, on MGB-3u, the registered P1 with the snippet-grouped bootstrap interval. Numbers only."""
+    from common import CFG, queries
+    from masriseek.io import read_run
+    from masriseek.metrics import per_query
+    from masriseek.stats import bootstrap_ci
+    systems = ["B0", "B1-5b", "B2-5b", "S1", "S2", "O1"]
+    claims = ROOT / "results" / "v2" / "claims.json"
+    p1 = json.loads(claims.read_text(encoding="utf-8")).get("P1") if claims.exists() else None
+    out = {}
+    for split in ("mgb3u_test", "ma_test"):
+        runs = ROOT / "runs" / split
+        if not (runs / "S2.tsv").exists():
+            continue
+        qs = queries(split)
+        rel = {q["qid"]: set(q["relevant"]) for q in qs}
+        pq = {k: per_query(read_run(runs / f"{k}.tsv"), rel) for k in systems if (runs / f"{k}.tsv").exists()}
+        row = {"n": len(rel), "spec": "v2", "mrr": {k: sum(v.values()) / len(v) for k, v in pq.items()}}
+        if split == "mgb3u_test" and p1:
+            ci = bootstrap_ci(pq["S2"], pq["B2-5b"], {q["qid"]: q["group"] for q in qs}, CFG["stats"]["n_boot"], 0.05,
+                              CFG["seed"])
+            row["primary"] = {"mean_diff": p1["estimate"], "p_value": p1["p"], "n_queries": p1["n"],
+                              "ci_low": ci["ci_low"], "ci_high": ci["ci_high"]}
+        out[split] = row
+    return out
+
+
 @app.get("/api/results")
 def results():
-    """Headline numbers of the frozen v1 run (results/tables): MRR@10 per system and the primary test. Numbers
-    only. The v2 final run adds its own after 28_claims.py."""
+    """Headline numbers of the frozen v1 run (results/tables) and the v2 run (runs/, results/v2): MRR@10 per
+    system and the primary test of each. Numbers only."""
     systems = ["B0", "B1-5b", "B2-5b", "S1", "S2", "O1"]
     out = {}
     for split in ("eg_test", "mgb3_test", "eg_dev"):
@@ -152,13 +181,14 @@ def results():
             sig = json.loads(g.read_text())
             row["primary"] = {**sig.get("primary", {}), **{k: sig.get("primary_ci", {}).get(k) for k in ("ci_low", "ci_high")}}
         out[split] = row
+    out.update(_v2_results())
     return out
 
 
 # results files the pages may read (development now, test after the final run); text never leaves the server
 RESULTS = {"calibration_dev", "detect_eg_dev", "detect_mgb3_test", "covariates_eg_dev", "covariates_mgb3_test",
            "question_eg_qdev", "question_ma_qdev", "s3_eg_dev", "scale_mgb3_test", "dialect_matrix", "claims",
-           "detect_mgb3u_test", "detect_ma_test", "covariates_mgb3u_test", "scale_mgb3u_test",
+           "detect_mgb3u_test", "detect_ma_test", "covariates_mgb3u_test", "covariates_ma_test", "scale_mgb3u_test",
            "question_eg_test", "question_ma_test", "audit_mgb3u_test"}
 TEXT_KEYS = re.compile(r"(^|_)(text|query|queries_text|hyp|hyps|ref|refs|transcript|raw|spliced)($|_)")
 

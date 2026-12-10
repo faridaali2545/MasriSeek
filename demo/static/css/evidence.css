@@ -12,6 +12,8 @@
 .env-list li { display: flex; justify-content: space-between; gap: var(--s-4); font-size: 15px; }
 .env-list .num { color: var(--ink-2); font-size: 14px; }
 .env-next { font-size: var(--t-meta); color: var(--ink-2); }
+.env-block { display: grid; gap: var(--s-3); }
+.env-block + .env-block { margin-top: var(--s-4); padding-top: var(--s-4); border-top: 1px solid var(--rule-strong); }
 
 /* sections: a finding as the title, a line of method under it */
 .ev-sec { padding-top: var(--s-16); }
@@ -47,6 +49,7 @@
 .chart svg { width: 100%; max-width: 760px; height: auto; overflow: visible; font-family: var(--f-text); }
 .chart-note { font-size: 13px; color: var(--ink-2); }
 .chart-note .seal-mark { font-size: 13px; vertical-align: -6px; margin-inline-end: var(--s-1); }
+.chart .seal-mark svg { width: 22px; height: 22px; max-width: none; }
 .legend { display: flex; flex-wrap: wrap; gap: var(--s-2) var(--s-4); font-size: 13px; color: var(--ink-2); }
 .lg { display: inline-flex; align-items: center; gap: var(--s-2); }
 .lg i { width: 18px; height: 0; border-top: 2px solid currentColor; }

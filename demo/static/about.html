@@ -42,11 +42,12 @@
   <section class="doc-sec" id="reproduce" aria-labelledby="h-rep">
     <h2 id="h-rep">Reproduce it</h2>
     <ol class="steps">
-      <li><p>Clone the repository. The tag <code>spec-v1</code> froze the first design, <code>final-run</code> is the commit the v1 test ran from,
-        and <code>spec-v2</code> freezes the second.</p>
+      <li><p>Clone the repository and stay on <code>main</code>: the scripts, notebooks and this site run from there. The tags are for reading the frozen designs:
+        <code>spec-v1</code> froze the first, <code>final-run</code> is the commit the v1 test ran from,
+        and <code>spec-v2</code> froze the second, whose test ran once on 9 and 10 Dec 2026.</p>
         <pre><code>git clone https://github.com/faridaali2545/MasriSeek
 cd MasriSeek
-git checkout spec-v1</code></pre></li>
+git show spec-v2:configs/frozen_v2.yaml   # read a frozen design without leaving main</code></pre></li>
       <li><p>Each phase has a notebook in <code>notebooks/</code> that runs its scripts and keeps the outputs: counts, IDs and plots, never transcripts.</p></li>
       <li><p>The caches (Whisper's five copies, the audio checks, the pitch features) live in a private Hugging Face dataset, because the audio licence forbids sharing them.</p></li>
       <li><p>This site, on your own machine:</p>
@@ -72,7 +73,8 @@ python demo/site.py        # then open http://127.0.0.1:8000</code></pre></li>
       <li>Development numbers are in-sample: the probability model was fitted on those sets. Only the held-out sets judge the claims.</li>
       <li>Test sets hold 200 to 500 phrases each, so small differences carry wide intervals.</li>
       <li>The example phrases on the Search page were picked because keyword search misses them. They show what MasriSeek fixes, not how often.</li>
-      <li>The v1 primary test was significant (+0.028) but missed its registered +0.05 target.</li>
+      <li>The v1 primary test was significant (+0.028) but missed its registered +0.05 target. On the untouched official MGB-3 test, the v2 primary gain is +0.010 (p = 0.31), too small to confirm.</li>
+      <li>The ✓ is precise on Egyptian broadcast speech (337 of 340 right, lower bound 0.977) but weaker on Moroccan speech: 0.926, lower bound 0.865, below the 0.90 bar the claim sets on the official test.</li>
       <li>Mauritanian speech is where Whisper struggles most. Its error model, trained the same way as the others, lowered the development score (MRR@10 0.476 before training, 0.416 after). It is kept as registered, so the six-dialect claim includes it.</li>
     </ul>
   </section>
