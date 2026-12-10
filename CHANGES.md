@@ -76,7 +76,7 @@ Three rules hold from the tag on. Decoding and query generation may run before i
 
 Every step ran from the commit tagged `spec-v2`. Nothing below changes a design choice; each item is a rerun or a note on how a step ran.
 
-- **Job F (verification of mgb3u_test, ma_test and their absent sets) ran on a local RTX 2050 (4 GB), not on Kaggle.** Colab returned HTTP 503 on both accounts through the night and Kaggle was not available. A wrapper outside the repo capped the scoring batch in `WhisperASR.score_ids` at 4 instead of 16; the batch only groups candidates for one encoder pass, so the scores are the same. Two CUDA out-of-memory crashes at the default batch were rerun.
+- **Job F (verification of mgb3u_test, ma_test and their absent sets) ran on a local RTX 2050 (4 GB), not on Kaggle.** Colab returned HTTP 503 on both accounts through the night and Kaggle was not available. A wrapper outside the repo capped the scoring batch in `WhisperASR.score_ids` at 4 instead of 16; a smaller batch changes memory use, not the model or the scoring rule. Two CUDA out-of-memory crashes at the default batch were rerun.
 - **The dialect matrix and EG-test prosody ran out of RAM** when they ran in parallel with the scale ladder on a 16 GB machine. Both were rerun one at a time; the matrix kept the runs it had already written.
 - **The first scale-ladder run was stopped** because it shared the machine with Job F, which inflated its latency (p50 3.5 s against 0.9 s alone). It was rerun alone after Job F.
 - **`18_detect.py` crashed on mgb3u_test** while printing ✓ to a Windows console in cp1252. The `after` steps were rerun from the start with UTF-8 output; fusion is deterministic and gave the same S2.
