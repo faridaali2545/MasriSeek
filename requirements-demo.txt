@@ -3,3 +3,6 @@
 gradio>=6.0          # demo/app.py, the fallback
 fastapi>=0.110       # demo/site.py, the showcase site
 uvicorn>=0.29
+praat-parselmouth>=0.4   # pitch track and the "said as a question" tag
+torch>=2.2               # playback from the matched second: the wav2vec2 CTC aligner (CPU is enough)
+transformers>=4.40
