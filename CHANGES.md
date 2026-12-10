@@ -71,3 +71,13 @@ Holm families: P1 alone at α = 0.05, as in v1; retrieval S-1 to S-5 (m = 5, or 
 P1 succeeds if S2 − B2-5b is positive with p < 0.05. The +0.05 target from v1 is shown against the interval, not registered again.
 
 Three rules hold from the tag on. Decoding and query generation may run before it, but anything that scores, compares or plots against labels on an untouched set waits for it. A crash or out-of-memory error is rerun from the same commit and logged; a design change after the tag makes that claim post-hoc. Every number on eg_test or mgb3_test carries the label “post-hoc”.
+
+## Run log (spec-v2 final run, 9–10 Dec 2026)
+
+Every step ran from the commit tagged `spec-v2`. Nothing below changes a design choice; each item is a rerun or a note on how a step ran.
+
+- **Job F (verification of mgb3u_test, ma_test and their absent sets) ran on a local RTX 2050 (4 GB), not on Kaggle.** Colab returned HTTP 503 on both accounts through the night and Kaggle was not available. A wrapper outside the repo capped the scoring batch in `WhisperASR.score_ids` at 4 instead of 16; the batch only groups candidates for one encoder pass, so the scores are the same. Two CUDA out-of-memory crashes at the default batch were rerun.
+- **The dialect matrix and EG-test prosody ran out of RAM** when they ran in parallel with the scale ladder on a 16 GB machine. Both were rerun one at a time; the matrix kept the runs it had already written.
+- **The first scale-ladder run was stopped** because it shared the machine with Job F, which inflated its latency (p50 3.5 s against 0.9 s alone). It was rerun alone after Job F.
+- **`18_detect.py` crashed on mgb3u_test** while printing ✓ to a Windows console in cp1252. The `after` steps were rerun from the start with UTF-8 output; fusion is deterministic and gave the same S2.
+- **D-1 has three index sizes, not four.** The 16,700-clip size was skipped on all three seeds because only 16,677 clips were decoded; the curve covers 1,900, 4,000 and 8,000 clips.
