@@ -130,10 +130,11 @@ Each phase has a notebook that runs the scripts below and keeps its outputs (tab
 | Significance | `12_significance.py` | P3 | CPU | `results/tables/*.significance.json` |
 | Week-1 gate | `13_gate.py` | P3 | CPU | GO / NO-GO |
 | Minimal pairs | `14_minimal_pairs.py` | P3 | CPU | `results/tables/minimal_pairs_<split>.json` |
-| Error analysis | `15_error_analysis.py` | P3 | CPU | `results/tables/error_analysis_<split>.json` |
+| Error analysis | `15_error_analysis.py` | P3 | CPU | `results/tables/error_analysis_<split>.json`; `--pack` / `--labels`: causes given by ear, `error_labels_<split>.json` |
 | The single test run | `final_run.sh` | P3 | CPU (+ GPU verify) | test tables and significance |
 | The single v2 run | `final_run_v2.sh` | P3 | CPU (+ GPU verify) | `results/v2/`, `results/v2/claims.md` |
-| Demo example phrases, verified | `29_demo_examples.py` | P4 | GPU | `cache/verify/examples_<split>.jsonl` |
+| Demo example phrases, verified | `29_demo_examples.py` | P4 | GPU | `cache/verify/examples_<split>.jsonl`; `--score` (CPU): the phrases against the transcripts, `results/v2/examples_<split>.json` |
+| What could come next (post-hoc, dev only) | `27_s3.py --explore` | P2 | CPU | `results/v2/s3_explore_eg_dev.json` |
 | Showcase site | `demo/site.py` | P4 | laptop | local site on 127.0.0.1; `--export` writes a numbers-only static copy |
 | Evaluation of the trained models | `evaluate.py` (Docker: `Dockerfile`, `docker/prepare_payload.py`) | P4 | CPU | test metrics, registered tests, trust layer, curves, error analysis; `docker/reference.json` holds the registered values |
 
@@ -154,11 +155,11 @@ Runs are TREC-style TSV: `qid  Q0  clip_id  rank  score  system`.
 
 ## Rules
 
-* **Test lock.** Scripts refuse `*_test` splits unless given `--i-am-running-the-final-test`.
-  Only Person 3 passes it, once, on the first day of Week 6, from the commit tagged `final-run`.
+* **Test lock.** Scripts refuse `*_test` splits unless given `--i-am-running-the-final-test`. The registered runs used
+  it once each: v1 from the commit tagged `final-run` (4 Dec 2026) and v2 from `spec-v2` (9-10 Dec 2026). Anything
+  computed on a test split after its run (error analysis by ear, descriptive breakdowns) is labelled post-hoc.
 * **Licence.** Casablanca is CC BY-NC-ND 4.0. Audio, transcripts and anything derived from them
   stay out of git and out of public places. Perturbed audio is made in memory and never saved.
   This repo is public, so notebook outputs show counts, IDs and plots only, never transcript text.
 * **Config.** Every value lives in `configs/default.yaml`; at the end of Week 1 it is copied to
   `configs/frozen.yaml` and tagged `spec-v1`. Later changes go in `CHANGES.md`.
-* **Reviews.** One pull request per task; Data<->Modelling and Evaluation<->Demo review each other.
