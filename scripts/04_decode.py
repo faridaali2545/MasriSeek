@@ -1,4 +1,4 @@
-"""GPU (Kaggle/Colab), Person 2: Whisper large-v3 5-best for a list of clips. Resumable.
+"""GPU, Person 2: Whisper large-v3 5-best for a list of clips. Resumable.
 
   python scripts/04_decode.py --corpus casablanca_eg --split eg_dev --limit 20      # Day-2 smoke test
   python scripts/04_decode.py --corpus casablanca_eg --split eg_train

@@ -16,7 +16,7 @@ best (EditModel.best_span) and the matched characters; their seconds from the CT
 (masriseek/timealign.py) and from the proportional baseline. Writes cache/align/spans_<split>.json.
 
 emissions: the aligner's frame posteriors for every clip of a split (float16, cache/align/), so the demo
-(demo/app.py --align) only runs the cheap Viterbi step per result. No scoring is involved.
+(demo/site.py) only runs the cheap Viterbi step per result. No scoring is involved.
 
 score: NIST-style hit (system midpoint within 0.5 s of the hand-marked span) with a Wilson interval,
 and the start and end errors, for the aligner and the baseline. Writes results/v2/align_<split>.json.

@@ -65,7 +65,7 @@ Details: `notebooks/07_v2_run.ipynb`.
 
 ```bash
 uv venv && source .venv/bin/activate          # or: python -m venv .venv
-uv pip install -r requirements.txt             # CPU work
+uv pip install -r requirements.txt             # every library, pinned
 ```
 
 ## Notebooks
@@ -75,7 +75,6 @@ Each phase has a notebook that runs the scripts below and keeps its outputs (tab
 | Notebook | Phase | Runs on | What it shows |
 | --- | --- | --- | --- |
 | `notebooks/01_data_audit.ipynb` | 0 (Week 1) | CPU | Casablanca Egypt audit, EG-train/dev/test splits, query sets |
-| `notebooks/gpu_jobs.ipynb` | 0-2 | Kaggle / Colab GPU | Whisper 5-best decoding (smoke test, then every split) |
 | `notebooks/02_asr_baselines_gate.ipynb` | 0 (Week 1) | CPU | Whisper WER/CER, baselines B0-B2 and O1, S1-U, the go/no-go gate, ranx cross-check |
 | `notebooks/03_em_stage1.ipynb` | 1 | CPU | MGB-3 programme split, EM training curves, learned confusions, S1 and its ablations, Q3, minimal pairs, choice of the main model's training data, Whisper WER/CER per perturbation (L2) |
 | `notebooks/04_verify_fusion.ipynb` | 2 | CPU | verification feature check, fusion CV curves, out-of-fold S2 on dev, Q2 significance |
@@ -104,7 +103,6 @@ Each phase has a notebook that runs the scripts below and keeps its outputs (tab
 | Error analysis | `15_error_analysis.py` | P3 | CPU | `results/tables/error_analysis_<split>.json` |
 | The single test run | `final_run.sh` | P3 | CPU (+ GPU verify) | test tables and significance |
 | The single v2 run | `final_run_v2.sh` | P3 | CPU (+ GPU verify) | `results/v2/`, `results/v2/claims.md` |
-| Demo | `demo/app.py` | P4 | laptop | Gradio app |
 | Demo example phrases, verified | `29_demo_examples.py` | P4 | GPU | `cache/verify/examples_<split>.jsonl` |
 | Showcase site | `demo/site.py` | P4 | laptop | local site on 127.0.0.1; `--export` writes a numbers-only static copy |
 
@@ -128,8 +126,7 @@ Runs are TREC-style TSV: `qid  Q0  clip_id  rank  score  system`.
 * **Test lock.** Scripts refuse `*_test` splits unless given `--i-am-running-the-final-test`.
   Only Person 3 passes it, once, on the first day of Week 6, from the commit tagged `final-run`.
 * **Licence.** Casablanca is CC BY-NC-ND 4.0. Audio, transcripts and anything derived from them
-  stay out of git and out of public places. Share caches through a private HF dataset repo
-  (`scripts/sync_cache.py`). Perturbed audio is made in memory and never saved.
+  stay out of git and out of public places. Perturbed audio is made in memory and never saved.
   This repo is public, so notebook outputs show counts, IDs and plots only, never transcript text.
 * **Config.** Every value lives in `configs/default.yaml`; at the end of Week 1 it is copied to
   `configs/frozen.yaml` and tagged `spec-v1`. Later changes go in `CHANGES.md`.

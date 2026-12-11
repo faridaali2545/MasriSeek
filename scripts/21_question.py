@@ -142,7 +142,7 @@ def main():
     rows_all = [cache[c] for c in ids(a.split) if c in cache and cache[c]["label"] in ("Q", "S", "E")]
     undecoded = sum(not r.get("decoded", True) for r in rows_all)
     if undecoded:
-        raise SystemExit(f"{undecoded} clips of {a.split} have no Whisper N-best: decode them first (gpu_jobs.ipynb)")
+        raise SystemExit(f"{undecoded} clips of {a.split} have no Whisper N-best: decode them first (scripts/04_decode.py)")
     rows = [r for r in rows_all if r["pitch_ok"]]
     y = np.array([r["label"] == "Q" for r in rows], int)
     groups = [r["group"] for r in rows]

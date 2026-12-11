@@ -6,7 +6,7 @@
 
 train: one EM error model per new dialect on <d>_train, through 07_train_em.py with the character budget
 of ma_train, the budget v1's Q3 models used (equal budgets for all eight; CHANGES.md). Egypt and
-Morocco reuse q3_eg and q3_ma. Needs the dialects' N-best (gpu_jobs.ipynb job C).
+Morocco reuse q3_eg and q3_ma. Needs the dialects' N-best (scripts/04_decode.py).
 
 run: S1 with every model on every dialect's test split (08_stage1.py --only S1 --model <m>), so
 runs/<d>_test/S1__<model>.tsv. eg_test and ma_test are included: the Egypt column is post-hoc and

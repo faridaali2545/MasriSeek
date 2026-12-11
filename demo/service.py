@@ -1,9 +1,8 @@
-"""Demo service: everything the Gradio app (app.py) and the showcase site (site.py) share.
+"""Demo service: what the showcase site (site.py) serves.
 
-Moved out of app.py unchanged: the trust layer (calibrated probability, ✓, "not in the archive"), the
-question detector, playback from the aligned start, and the per-result facts behind each card. app.py
-turns them into Gradio HTML; site.py serves them as JSON. Licence: Casablanca audio and transcripts stay
-on this machine (CC BY-NC-ND), so neither front end may publish them.
+The trust layer (calibrated probability, ✓, "not in the archive"), the question detector, playback from
+the aligned start, and the per-result facts behind each card; site.py serves them as JSON. Licence:
+Casablanca audio and transcripts stay on this machine (CC BY-NC-ND), so the site may not publish them.
 """
 import json
 import sys
@@ -104,7 +103,7 @@ class Questions:
 
 
 def f0_track(audio) -> tuple[list[float], list[float | None]]:
-    """Pitch track of a clip (seconds, Hz; None where unvoiced), the same call as the Gradio F0 plot."""
+    """Pitch track of a clip (seconds, Hz; None where unvoiced)."""
     import numpy as np
 
     from masriseek.prosody import pitch_track

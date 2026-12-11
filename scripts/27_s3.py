@@ -5,7 +5,7 @@
 Four set-ups, each the v1 fusion (pairwise logistic) re-ranking S1's top k, scored out of fold:
   C0 = S2 (s1 and delta on the top 20); C1 = C0 plus the BM25 score (B1-5b, tuned in v1);
   C2 = C0 on the top 50; C3 = both. C2 and C3 need cache/verify/eg_dev_top50.jsonl
-  (09_verify.py --top-k 50 on GPU, gpu_jobs.ipynb job E); without it they are skipped.
+  (09_verify.py --top-k 50 on a GPU); without it they are skipped.
 The best set-up becomes S3 only if its out-of-fold MRR@10 beats C0 by at least s3.register_if_gain
 (0.01). Then its weights go to models/fusion_s3.json; otherwise S3 stays exploratory and the retrieval
 family drops to four claims. Writes results/v2/s3_eg_dev.json.
@@ -72,7 +72,7 @@ def main():
         add_bm25(r50, a.split)
         setups.update({"C2": (r50, base, k50), "C3": (r50, base + ("bm25",), k50)})
     else:
-        print(f"C2 and C3 skipped: cache/verify/{a.split}_top{k50}.jsonl not there yet (gpu_jobs.ipynb job E)")
+        print(f"C2 and C3 skipped: cache/verify/{a.split}_top{k50}.jsonl not there yet (09_verify.py --top-k 50)")
     res = {}
     for name, (rows, feats, k) in setups.items():
         pq = oof_mrr(rows, feats, k, a.split, CFG["seed"])

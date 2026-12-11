@@ -49,9 +49,9 @@
 cd MasriSeek
 git show spec-v2:configs/frozen_v2.yaml   # read a frozen design without leaving main</code></pre></li>
       <li><p>Each phase has a notebook in <code>notebooks/</code> that runs its scripts and keeps the outputs: counts, IDs and plots, never transcripts.</p></li>
-      <li><p>The caches (Whisper's five copies, the audio checks, the pitch features) live in a private Hugging Face dataset, because the audio licence forbids sharing them.</p></li>
+      <li><p>The caches (Whisper's five copies, the audio checks, the pitch features) are not in the repository, because the audio licence forbids sharing them.</p></li>
       <li><p>This site, on your own machine:</p>
-        <pre><code>pip install -r requirements-demo.txt
+        <pre><code>pip install -r requirements.txt
 python demo/site.py        # then open http://127.0.0.1:8000</code></pre></li>
     </ol>
   </section>

@@ -3,8 +3,8 @@
 # configs/frozen_v2.yaml before this script runs; nothing is tuned on these sets.
 #
 #   bash scripts/final_run_v2.sh before   # part 1 (CPU, after the decodes): B2-5b, S1 and S1-U on every
-#                                         #   untouched set and absent set, then push runs (Kaggle job F
-#                                         #   verifies MGB-3u and ma_test on GPU)
+#                                         #   untouched set and absent set, then 09_verify.py
+#                                         #   verifies MGB-3u and ma_test on a GPU)
 #   bash scripts/final_run_v2.sh after    # part 2 (CPU, after pulling cache/verify): fusion, trust layer,
 #                                         #   strata, questions, dialect matrix, scale ladder, audit pack, claims
 set -euo pipefail
@@ -29,10 +29,10 @@ if [[ "$MODE" == "before" ]]; then
     $PY scripts/06_baselines.py --split "$s" $FLAG          # every query file's SHA-256 is checked on load
     $PY scripts/08_stage1.py --split "$s" --model edit_eg --only S1 S1-U $FLAG
   done
-  echo "now: python scripts/sync_cache.py push --repo <cache repo> --what runs, then gpu_jobs.ipynb job F"
+  echo "now: run 09_verify.py on a GPU for MGB-3u and ma_test"
 elif [[ "$MODE" == "after" ]]; then
   for s in $VERIFIED $ABSENT; do
-    [[ -s cache/verify/$s.jsonl ]] || { echo "missing cache/verify/$s.jsonl (gpu_jobs.ipynb job F)"; exit 1; }
+    [[ -s cache/verify/$s.jsonl ]] || { echo "missing cache/verify/$s.jsonl (run 09_verify.py on a GPU)"; exit 1; }
   done
   for s in $VERIFIED; do
     $PY scripts/10_fuse.py --apply "$s" $FLAG                 # the fusion refits on eg_dev exactly as frozen

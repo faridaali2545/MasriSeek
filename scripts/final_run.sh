@@ -4,7 +4,7 @@
 #
 #   bash scripts/final_run.sh dry      # rehearsal: the same steps on eg_dev, no test flag
 #   bash scripts/final_run.sh before   # test day, part 1 (CPU): baselines and S1 on the test splits,
-#                                      #   then push runs (Kaggle verifies S1's top 20 on GPU)
+#                                      #   then 09_verify.py checks S1's top 20 on a GPU
 #   bash scripts/final_run.sh after    # test day, part 2 (CPU, after pulling cache/verify): fusion,
 #                                      #   tables, significance, minimal pairs, WER
 set -euo pipefail
@@ -32,12 +32,12 @@ if [[ "$MODE" == "before" || "$MODE" == "dry" ]]; then
       [[ -s models/$q3.npz && "$s" == eg_* ]] && $PY scripts/08_stage1.py --split "$s" --model $q3 --only S1 $FLAG
     done
   done
-  [[ "$MODE" == "before" ]] && echo "now: python scripts/sync_cache.py push --repo <cache repo> --what runs queries models, then verify on Kaggle"
+  [[ "$MODE" == "before" ]] && echo "now: run 09_verify.py on a GPU for each test split"
 fi
 
 if [[ "$MODE" == "after" || "$MODE" == "dry" ]]; then
   for s in $SPLITS; do
-    [[ -s cache/verify/$s.jsonl ]] || { echo "missing cache/verify/$s.jsonl (run 09_verify on Kaggle)"; exit 1; }
+    [[ -s cache/verify/$s.jsonl ]] || { echo "missing cache/verify/$s.jsonl (run 09_verify.py on a GPU)"; exit 1; }
     if [[ "$MODE" == "dry" ]]; then $PY scripts/10_fuse.py; else $PY scripts/10_fuse.py --apply "$s" $FLAG; fi
     $PY scripts/11_evaluate.py --split "$s"
     $PY scripts/05_wer.py --split "$s"

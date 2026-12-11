@@ -2,7 +2,7 @@
 
 datasets 4.x decodes audio with torchcodec + FFmpeg. We cast audio columns with
 ``Audio(decode=False)`` and decode the bytes ourselves with soundfile, then resample to
-16 kHz with scipy. Same code on Colab, Kaggle and laptops.
+16 kHz with scipy.
 """
 from __future__ import annotations
 

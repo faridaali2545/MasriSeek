@@ -1,6 +1,6 @@
 """Demo back end (no UI): B2 keyword search vs MasriSeek on one index, with highlighted spans.
 
-Kept separate from app.py so it can be unit-tested without Gradio.
+Kept separate from the web server, so the search logic stands on its own.
 """
 from __future__ import annotations
 

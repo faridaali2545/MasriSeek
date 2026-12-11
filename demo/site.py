@@ -6,7 +6,7 @@
   python demo/site.py --export ../masriseek-public     # static public copy: numbers only, for a human to check
 
 Every index runs full S2 for the queries whose Whisper verification is cached (cache/verify/<split>.jsonl,
-from 09_verify.py on GPU) and S1 for any other query, as `app.py --cached-verify --v2`. The server only
+from 09_verify.py on GPU) and S1 for any other query. The server only
 binds 127.0.0.1: Casablanca audio and transcripts (CC BY-NC-ND) must not leave this machine.
 """
 import argparse

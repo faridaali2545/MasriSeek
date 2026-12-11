@@ -1,5 +1,0 @@
-# Kaggle / Colab GPU jobs: Whisper decoding (04) and verification (09).
--r requirements.txt
-torch>=2.2
-transformers>=4.40     # v5 line is fine; the Day-2 smoke test decides the pinned version
-accelerate>=0.30

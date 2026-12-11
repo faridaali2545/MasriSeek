@@ -1,6 +1,5 @@
 #!/usr/bin/env bash
-# CPU part of the pipeline, in order. GPU steps (04_decode, 09_verify) run on Kaggle/Colab and
-# their caches are pulled from the private HF dataset repo before this script.
+# CPU part of the pipeline, in order. The GPU steps (04_decode, 09_verify) run first, on a GPU.
 #   bash scripts/build_all.sh            # everything on EG-dev (Weeks 1-5)
 set -euo pipefail
 cd "$(dirname "$0")/.."
