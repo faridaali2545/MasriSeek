@@ -10,7 +10,7 @@ WORKDIR /app
 
 # The evaluation needs only the core libraries of requirements.txt (the first section), at the same pins.
 COPY requirements.txt .
-RUN sed -n '/^# Core pipeline/,/^$/p' requirements.txt > /tmp/core.txt \
+RUN sed -n '/^# Core pipeline/,/^[[:space:]]*$/p' requirements.txt > /tmp/core.txt \
  && pip install --no-cache-dir -r /tmp/core.txt
 
 # The project code, then the trained models and test data from docker/payload/ in the repo's own layout.
