@@ -68,6 +68,36 @@ uv venv && source .venv/bin/activate          # or: python -m venv .venv
 uv pip install -r requirements.txt             # every library, pinned
 ```
 
+## Evaluate the trained models (Docker, CPU only)
+
+One command loads the saved models and evaluates them on the test sets; nothing is trained.
+
+```bash
+docker pull <dockerhub-user>/dsai456-2627-<team-name>:final
+docker run --rm <dockerhub-user>/dsai456-2627-<team-name>:final
+docker run --rm -v "$PWD/out:/out" <dockerhub-user>/dsai456-2627-<team-name>:final   # also saves report.md and figures
+```
+
+`evaluate.py` (the image's default command; `python evaluate.py` runs the same thing outside Docker):
+
+1. **Retrieval.** Rebuilds B2-5b, S1 and S2 on the Casablanca Egypt test (v1 primary, 300 queries) and the
+   official MGB-3 test (v2 primary, 500 queries) from Whisper's 5-best, with the saved error model
+   (`edit_eg.npz`), fusion weights (`fusion.json`) and tuned baseline, and prints MRR@10, Recall@5 and Recall@20.
+2. **Registered tests.** The paired randomization tests of the v1 and v2 primary claims and S-1, with the fixed seed.
+3. **Trust layer.** The ✓ badge's precision and bound, and "not in the archive" on absent phrases (`calibrator.json`).
+4. **Training curves.** EM and fusion curves logged during training, and the error model's most likely edits.
+5. **Error analysis.** The 30 worst Egypt-test queries of S2, by cause.
+
+Every number is printed next to the registered run's value with a ✓ when they match. Whisper large-v3 is not
+run in the image (decoding and verification need a GPU and hours): its 5-best lists and verification scores
+come from the registered runs. Stage 1 runs on every CPU core in parallel: about 1.5 minutes on 4 cores.
+Library versions are pinned (`requirements.txt`, core section) and every seed is fixed in `configs/`.
+
+Building the image (team only, from a laptop that has the models and caches): `python docker/prepare_payload.py`
+gathers the models, the test queries and labels, Whisper's 5-best for the test clips and its verification
+scores (no audio, no human transcripts) into `docker/payload/`, then `docker build -t <name>:final .`. The
+image holds data derived from CC BY-NC-ND recordings, so its Docker Hub repository stays private.
+
 ## Notebooks
 
 Each phase has a notebook that runs the scripts below and keeps its outputs (tables and plots).
@@ -105,6 +135,7 @@ Each phase has a notebook that runs the scripts below and keeps its outputs (tab
 | The single v2 run | `final_run_v2.sh` | P3 | CPU (+ GPU verify) | `results/v2/`, `results/v2/claims.md` |
 | Demo example phrases, verified | `29_demo_examples.py` | P4 | GPU | `cache/verify/examples_<split>.jsonl` |
 | Showcase site | `demo/site.py` | P4 | laptop | local site on 127.0.0.1; `--export` writes a numbers-only static copy |
+| Evaluation of the trained models | `evaluate.py` (Docker: `Dockerfile`, `docker/prepare_payload.py`) | P4 | CPU | test metrics, registered tests, trust layer, curves, error analysis; `docker/reference.json` holds the registered values |
 
 The showcase site runs on the laptop only (Casablanca audio and transcripts never leave it):
 

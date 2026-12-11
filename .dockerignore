@@ -1,0 +1,17 @@
+# Only the project code goes in; models and test data come from docker/payload/ (prepare_payload.py).
+.git
+cache/
+runs/
+results/
+audit/
+models/
+data/manifest/
+data/queries/
+out/
+**/__pycache__
+**/*.pyc
+.venv/
+.ruff_cache/
+**/.ipynb_checkpoints
+PRODUCT.md
+*.bundle
